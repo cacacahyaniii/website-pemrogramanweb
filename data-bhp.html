@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barang Habis Pakai — Campus Asset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__brand-icon">C</div>
+        <div class="sidebar__brand-text">
+          <h1>Campus Asset</h1>
+          <p>Sistem Manajemen Aset Kampus</p>
+        </div>
+      </div>
+      <nav class="sidebar__nav">
+        <div class="nav-group">
+          <a href="dashboard.html" class="nav-item"><span class="nav-item__icon">▦</span> Dashboard</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Data Master</p>
+          <a href="data-aset.html" class="nav-item"><span class="nav-item__icon">▤</span> Data Aset</a>
+          <a href="data-bhp.html" class="nav-item active"><span class="nav-item__icon">▤</span> Barang Habis Pakai</a>
+          <a href="data-lokasi.html" class="nav-item"><span class="nav-item__icon">▤</span> Lokasi / Ruangan</a>
+          <a href="data-vendor.html" class="nav-item"><span class="nav-item__icon">▤</span> Vendor / Supplier</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Lainnya</p>
+          <a href="laporan.html" class="nav-item"><span class="nav-item__icon">▥</span> Laporan</a>
+          <a href="pengaturan.html" class="nav-item"><span class="nav-item__icon">✦</span> Pengaturan</a>
+        </div>
+      </nav>
+      <div class="sidebar__footer">Campus Asset v1.0 &middot; © 2026</div>
+    </aside>
+
+    <div class="main-column">
+      <header class="header">
+        <button class="header__toggle" id="sidebarToggle" aria-label="Buka menu">☰</button>
+        <div class="header__search">
+          <span>⌕</span>
+          <input type="text" placeholder="Cari aset, serial number, atau lokasi...">
+        </div>
+        <div class="header__actions">
+          <button class="header__icon-btn" aria-label="Notifikasi">🔔<span class="dot"></span></button>
+          <div class="header__profile">
+            <div class="header__avatar">P</div>
+            <div class="header__profile-text"><p>Pengguna</p><p>&nbsp;</p></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <div class="page-header">
+          <div>
+            <h2>Barang Habis Pakai</h2>
+            <p>Kelola stok ATK, alat kebersihan, dan consumable lab — catat barang keluar dan restock.</p>
+          </div>
+          <a href="form-bhp.html" class="btn btn-primary">+ Tambah Barang</a>
+        </div>
+
+        <!-- Ringkasan stok -->
+        <div class="stat-grid" id="statGrid"></div>
+
+        <div class="card">
+          <div class="table-toolbar">
+            <div class="table-filters">
+              <select class="select" id="filterKategori">
+                <option value="">Semua Kategori</option>
+              </select>
+              <select class="select" id="filterStatus">
+                <option value="">Semua Status Stok</option>
+                <option value="Stok Aman">Stok Aman</option>
+                <option value="Perlu Restock">Perlu Restock</option>
+                <option value="Habis">Habis</option>
+              </select>
+            </div>
+            <input type="text" class="input" id="searchInput" placeholder="Cari nama atau kode barang...">
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Barang</th>
+                  <th>Kategori</th>
+                  <th>Stok</th>
+                  <th>Stok Min.</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <span id="paginationInfo"></span>
+            <div class="pagination-controls" id="paginationControls"></div>
+          </div>
+        </div>
+
+        <!-- Riwayat pemakaian -->
+        <div class="card" style="margin-top: 24px;">
+          <p class="card__title">Riwayat Stok Terbaru</p>
+          <p class="card__subtitle">10 transaksi terakhir (barang keluar dan restock).</p>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Barang</th>
+                  <th>Jenis</th>
+                  <th>Jumlah</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="logBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+
+      <footer class="footer">
+        <p>&copy; 2026 Campus Asset — Sistem Manajemen Aset Kampus</p>
+        <p>Versi 1.0.0</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ================= MODAL KONFIRMASI HAPUS ================= -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+      <div class="modal__icon">⚠</div>
+      <h3 class="modal__title">Hapus Barang?</h3>
+      <p class="modal__message">Tindakan ini tidak dapat dibatalkan.</p>
+      <div class="modal__actions">
+        <button class="btn btn-outline" data-close-modal>Batal</button>
+        <button class="btn btn-danger modal__confirm-btn">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL STOK (ambil / restock) ================= -->
+  <div class="modal-overlay" id="stokModal">
+    <div class="modal">
+      <div class="modal__icon info" id="stokIcon">＋</div>
+      <h3 id="stokTitle">Restock Barang</h3>
+      <p id="stokDesc" style="margin-bottom: 16px;"></p>
+
+      <div class="form-group" id="group-jumlah">
+        <label for="jumlah">Jumlah</label>
+        <input type="number" id="jumlah" min="1" step="1" placeholder="Contoh: 10">
+        <span class="error-text" id="jumlahError"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="keterangan">Keterangan (opsional)</label>
+        <input type="text" id="keterangan" placeholder="Contoh: Dipakai Prodi Informatika">
+      </div>
+
+      <div class="modal__actions" style="margin-top: 24px;">
+        <button class="btn btn-outline" data-close-modal>Batal</button>
+        <button class="btn btn-primary" id="stokSubmit">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script>
+    const ROWS_PER_PAGE = 5;
+    let currentPage = 1;
+    let stokContext = { id: null, tipe: 'masuk' };
+    let bhpCache = [];
+    let logCache = [];
+    let isAdmin = false;
+
+    /* ---------- Ringkasan stok ---------- */
+    function renderStats() {
+      const data = bhpCache;
+      const perluRestock = data.filter(b => statusBhp(b).label === 'Perlu Restock').length;
+      const habis = data.filter(b => statusBhp(b).label === 'Habis').length;
+
+      const stats = [
+        { label: 'Jenis Barang', value: data.length, unit: 'Item', badge: '' },
+        { label: 'Stok Aman', value: data.length - perluRestock - habis, unit: 'Item', badge: '<span class="badge badge-success">Tersedia cukup</span>' },
+        { label: 'Perlu Restock', value: perluRestock, unit: 'Item', badge: '<span class="badge badge-warning">Di bawah minimum</span>' },
+        { label: 'Stok Habis', value: habis, unit: 'Item', badge: '<span class="badge badge-danger">Segera isi ulang</span>' },
+      ];
+
+      document.getElementById('statGrid').innerHTML = stats.map(s => `
+        <div class="stat-card">
+          <p class="stat-card__label">${s.label}</p>
+          <p class="stat-card__value">${s.value}<span class="stat-card__unit">${s.unit}</span></p>
+          ${s.badge ? `<div class="stat-card__footer">${s.badge}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    /* ---------- Tabel ---------- */
+    function getFilteredData() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const kategori = document.getElementById('filterKategori').value;
+      const status = document.getElementById('filterStatus').value;
+
+      return bhpCache.filter(b => {
+        const matchSearch = b.nama.toLowerCase().includes(search) || b.kode.toLowerCase().includes(search);
+        const matchKategori = !kategori || b.kategori === kategori;
+        const matchStatus = !status || statusBhp(b).label === status;
+        return matchSearch && matchKategori && matchStatus;
+      });
+    }
+
+    function renderTable() {
+      const data = getFilteredData();
+      const totalPages = Math.max(1, Math.ceil(data.length / ROWS_PER_PAGE));
+      currentPage = Math.min(currentPage, totalPages);
+
+      const start = (currentPage - 1) * ROWS_PER_PAGE;
+      const pageData = data.slice(start, start + ROWS_PER_PAGE);
+      const tbody = document.getElementById('tableBody');
+
+      if (pageData.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7"><div class="table-empty">Tidak ada barang yang cocok dengan filter/pencarian.</div></td></tr>`;
+      } else {
+        tbody.innerHTML = pageData.map(b => {
+          const st = statusBhp(b);
+          return `
+          <tr>
+            <td>${escapeHtml(b.kode)}</td>
+            <td>${escapeHtml(b.nama)}</td>
+            <td>${escapeHtml(b.kategori)}</td>
+            <td><span class="stock-cell ${b.stok < b.stokMin ? 'low' : ''}">${b.stok}</span> ${escapeHtml(b.satuan)}</td>
+            <td>${b.stokMin} ${escapeHtml(b.satuan)}</td>
+            <td><span class="badge ${st.cls}">${st.label}</span></td>
+            <td>
+              <div class="table-actions">
+                <button class="btn-text out" data-action="keluar" data-id="${b.id}" title="Catat barang keluar">− Ambil</button>
+                <button class="btn-text in" data-action="masuk" data-id="${b.id}" title="Tambah stok">+ Restock</button>
+                <a href="form-bhp.html?id=${b.id}" class="icon-btn" title="Edit">✎</a>
+                ${isAdmin ? `<button class="icon-btn danger" data-action="hapus" data-id="${b.id}" title="Hapus">🗑</button>` : ''}
+              </div>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      document.getElementById('paginationInfo').textContent = data.length === 0
+        ? 'Menampilkan 0 data'
+        : `Menampilkan ${start + 1}–${Math.min(start + ROWS_PER_PAGE, data.length)} dari ${data.length} barang`;
+
+      let btns = `<button ${currentPage === 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">‹</button>`;
+      for (let i = 1; i <= totalPages; i++) {
+        btns += `<button class="${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+      }
+      btns += `<button ${currentPage === totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">›</button>`;
+      document.getElementById('paginationControls').innerHTML = btns;
+    }
+
+    function changePage(page) { currentPage = page; renderTable(); }
+
+    /* ---------- Riwayat ---------- */
+    function renderLog() {
+      const log = logCache;
+      const body = document.getElementById('logBody');
+      if (log.length === 0) {
+        body.innerHTML = `<tr><td colspan="5"><div class="table-empty">Belum ada transaksi. Coba klik "− Ambil" atau "+ Restock" pada tabel di atas.</div></td></tr>`;
+        return;
+      }
+      body.innerHTML = log.map(l => `
+        <tr>
+          <td>${new Date(l.waktu).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+          <td>${escapeHtml(l.nama)}</td>
+          <td><span class="badge ${l.tipe === 'masuk' ? 'badge-success' : 'badge-warning'}">${l.tipe === 'masuk' ? 'Restock' : 'Keluar'}</span></td>
+          <td>${l.tipe === 'masuk' ? '+' : '−'}${l.jumlah} ${escapeHtml(l.satuan)}</td>
+          <td>${l.keterangan ? escapeHtml(l.keterangan) : '<span class="log-note">—</span>'}</td>
+        </tr>
+      `).join('');
+    }
+
+    /* ---------- Ambil data dari database lalu tampilkan ---------- */
+    async function loadAll() {
+      try {
+        [bhpCache, logCache] = await Promise.all([dbGetBhp(), dbGetBhpLog(10)]);
+        isAdmin = (await getRole()) === 'admin';
+      } catch (err) {
+        const pesan = `Gagal memuat data: ${escapeHtml(dbErrorMessage(err))}`;
+        document.getElementById('tableBody').innerHTML = `<tr><td colspan="7"><div class="table-empty">${pesan}</div></td></tr>`;
+        document.getElementById('logBody').innerHTML = `<tr><td colspan="5"><div class="table-empty">${pesan}</div></td></tr>`;
+        return;
+      }
+      populateKategoriFilter();
+      renderStats();
+      renderTable();
+      renderLog();
+    }
+
+    /* ---------- Aksi di tabel (event delegation) ---------- */
+    document.getElementById('tableBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      const action = btn.dataset.action;
+
+      if (action === 'hapus') handleDelete(id);
+      else openStokModal(id, action);
+    });
+
+    function handleDelete(id) {
+      const b = bhpCache.find(x => x.id === id);
+      if (!b) return;
+      showConfirmModal({
+        title: 'Hapus Barang?',
+        message: `Barang "${b.nama}" akan dihapus permanen dari database. Riwayat transaksinya tetap tersimpan. Tindakan ini tidak dapat dibatalkan.`,
+        confirmLabel: 'Ya, Hapus',
+        onConfirm: async () => {
+          try {
+            await dbDeleteBhp(id);
+            await loadAll();
+            showToast('Barang berhasil dihapus.');
+          } catch (err) {
+            showToast(dbErrorMessage(err));
+          }
+        }
+      });
+    }
+
+    /* ---------- Modal stok ---------- */
+    function openStokModal(id, tipe) {
+      const b = bhpCache.find(x => x.id === id);
+      if (!b) return;
+      stokContext = { id, tipe };
+
+      const isMasuk = tipe === 'masuk';
+      document.getElementById('stokIcon').textContent = isMasuk ? '＋' : '−';
+      document.getElementById('stokIcon').className = 'modal__icon ' + (isMasuk ? 'success' : 'info');
+      document.getElementById('stokTitle').textContent = isMasuk ? 'Restock Barang' : 'Catat Barang Keluar';
+      document.getElementById('stokDesc').textContent =
+        `${b.nama} — stok saat ini ${b.stok} ${b.satuan}.`;
+      document.getElementById('stokSubmit').textContent = isMasuk ? 'Tambah Stok' : 'Catat Keluar';
+      document.getElementById('jumlah').value = '';
+      document.getElementById('keterangan').value = '';
+      document.getElementById('group-jumlah').classList.remove('has-error');
+      document.getElementById('stokModal').classList.add('is-open');
+      document.getElementById('jumlah').focus();
+    }
+
+    async function submitStok() {
+      const group = document.getElementById('group-jumlah');
+      const errorEl = document.getElementById('jumlahError');
+      const submitBtn = document.getElementById('stokSubmit');
+      if (submitBtn.disabled) return;
+
+      const jumlah = document.getElementById('jumlah').value;
+      const ket = document.getElementById('keterangan').value.trim();
+
+      submitBtn.disabled = true;
+      try {
+        await dbAdjustStok(stokContext.id, stokContext.tipe, jumlah, ket);
+      } catch (err) {
+        errorEl.textContent = dbErrorMessage(err);
+        group.classList.add('has-error');
+        submitBtn.disabled = false;
+        return;
+      }
+      submitBtn.disabled = false;
+
+      closeModal('stokModal');
+      showToast(stokContext.tipe === 'masuk' ? 'Stok berhasil ditambahkan.' : 'Barang berhasil dicatat keluar.');
+      await loadAll();
+    }
+
+    document.getElementById('stokSubmit').addEventListener('click', submitStok);
+    document.getElementById('jumlah').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitStok(); });
+    document.getElementById('jumlah').addEventListener('input', () => {
+      document.getElementById('group-jumlah').classList.remove('has-error');
+    });
+
+    /* ---------- Filter & search ---------- */
+    function populateKategoriFilter() {
+      const select = document.getElementById('filterKategori');
+      const current = select.value;
+      const list = [...new Set(bhpCache.map(b => b.kategori))].sort();
+      select.innerHTML = '<option value="">Semua Kategori</option>' +
+        list.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+      if (list.includes(current)) select.value = current;
+    }
+
+    ['searchInput', 'filterKategori', 'filterStatus'].forEach(id => {
+      document.getElementById(id).addEventListener(id === 'searchInput' ? 'input' : 'change', () => {
+        currentPage = 1; renderTable();
+      });
+    });
+
+    document.getElementById('tableBody').innerHTML =
+      `<tr><td colspan="7"><div class="table-empty">Memuat data dari database...</div></td></tr>`;
+    loadAll();
+
+    const flashMessage = sessionStorage.getItem('flashMessage');
+    if (flashMessage) {
+      showToast(flashMessage);
+      sessionStorage.removeItem('flashMessage');
+    }
+  </script>
+
+</body>
+</html>

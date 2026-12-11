@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pengaturan — Campus Asset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__brand-icon">C</div>
+        <div class="sidebar__brand-text">
+          <h1>Campus Asset</h1>
+          <p>Sistem Manajemen Aset Kampus</p>
+        </div>
+      </div>
+      <nav class="sidebar__nav" aria-label="Menu utama">
+        <div class="nav-group">
+          <a href="dashboard.html" class="nav-item"><span class="nav-item__icon">▦</span> Dashboard</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Data Master</p>
+          <a href="data-aset.html" class="nav-item"><span class="nav-item__icon">▤</span> Data Aset</a>
+          <a href="data-bhp.html" class="nav-item"><span class="nav-item__icon">▤</span> Barang Habis Pakai</a>
+          <a href="data-lokasi.html" class="nav-item"><span class="nav-item__icon">▤</span> Lokasi / Ruangan</a>
+          <a href="data-vendor.html" class="nav-item"><span class="nav-item__icon">▤</span> Vendor / Supplier</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Lainnya</p>
+          <a href="laporan.html" class="nav-item"><span class="nav-item__icon">▥</span> Laporan</a>
+          <a href="pengaturan.html" class="nav-item active"><span class="nav-item__icon">✦</span> Pengaturan</a>
+        </div>
+      </nav>
+      <div class="sidebar__footer">Campus Asset v1.0 &middot; © 2026</div>
+    </aside>
+
+    <div class="main-column">
+      <header class="header">
+        <button class="header__toggle" id="sidebarToggle" aria-label="Buka menu">☰</button>
+        <div class="header__search">
+          <span>⌕</span>
+          <input type="text" placeholder="Cari aset, serial number, atau lokasi...">
+        </div>
+        <div class="header__actions">
+          <button class="header__icon-btn" aria-label="Notifikasi">🔔<span class="dot"></span></button>
+          <div class="header__profile">
+            <div class="header__avatar">P</div>
+            <div class="header__profile-text"><p>Pengguna</p><p>&nbsp;</p></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <div class="page-header">
+          <div>
+            <h2>Pengaturan</h2>
+            <p>Lihat informasi akun dan ubah password kamu.</p>
+          </div>
+        </div>
+
+        <div class="settings-stack">
+
+          <!-- ================= INFORMASI AKUN ================= -->
+          <section class="card">
+            <h3 class="card__title">Informasi Akun</h3>
+            <p class="card__subtitle">Data ini dikelola oleh admin dan tidak dapat diubah dari halaman ini.</p>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="infoNama">Nama</label>
+                <input type="text" id="infoNama" value="Memuat..." readonly>
+              </div>
+              <div class="form-group">
+                <label for="infoUsername">Username</label>
+                <input type="text" id="infoUsername" value="Memuat..." readonly>
+              </div>
+              <div class="form-group">
+                <label for="infoRole">Peran</label>
+                <input type="text" id="infoRole" value="Memuat..." readonly>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================= UBAH PASSWORD ================= -->
+          <form class="card" id="passwordForm" novalidate>
+            <h3 class="card__title">Ubah Password</h3>
+            <p class="card__subtitle">Gunakan password yang sulit ditebak, minimal 8 karakter.</p>
+
+            <div class="form-grid">
+              <div class="form-group" id="group-passBaru">
+                <label for="passBaru">Password Baru *</label>
+                <input type="password" id="passBaru" autocomplete="new-password" placeholder="Minimal 8 karakter">
+                <span class="error-text">Password minimal 8 karakter.</span>
+              </div>
+
+              <div class="form-group" id="group-passUlang">
+                <label for="passUlang">Ulangi Password Baru *</label>
+                <input type="password" id="passUlang" autocomplete="new-password" placeholder="Ketik ulang password baru">
+                <span class="error-text">Password tidak sama.</span>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="passwordBtn">Simpan Password</button>
+            </div>
+          </form>
+
+        </div>
+
+      </main>
+
+      <footer class="footer">
+        <p>&copy; 2026 Campus Asset — Sistem Manajemen Aset Kampus</p>
+        <p>Versi 1.0.0</p>
+      </footer>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script>
+    /* ---------- INFORMASI AKUN ---------- */
+    async function loadAkun() {
+      const session = await getSession();
+      if (!session) return;
+
+      let nama = session.user.email;
+      let role = '';
+      try {
+        const profil = await getProfile(session.user.id);
+        if (profil) { nama = profil.nama; role = profil.role; }
+      } catch (err) { /* pakai email kalau profil gagal dimuat */ }
+
+      document.getElementById('infoNama').value = nama;
+      document.getElementById('infoUsername').value = session.user.email.split('@')[0];
+      document.getElementById('infoRole').value = ROLE_LABEL[role] || role || '-';
+    }
+
+    /* ---------- UBAH PASSWORD ---------- */
+    const passBaru = document.getElementById('passBaru');
+    const passUlang = document.getElementById('passUlang');
+    const passwordBtn = document.getElementById('passwordBtn');
+
+    function validatePassBaru() {
+      const ok = passBaru.value.length >= 8;
+      document.getElementById('group-passBaru').classList.toggle('has-error', !ok);
+      return ok;
+    }
+
+    function validatePassUlang() {
+      const ok = passUlang.value !== '' && passUlang.value === passBaru.value;
+      document.getElementById('group-passUlang').classList.toggle('has-error', !ok);
+      return ok;
+    }
+
+    passBaru.addEventListener('blur', validatePassBaru);
+    passUlang.addEventListener('blur', validatePassUlang);
+    passBaru.addEventListener('input', () => {
+      if (document.getElementById('group-passBaru').classList.contains('has-error')) validatePassBaru();
+      if (passUlang.value) validatePassUlang();
+    });
+    passUlang.addEventListener('input', () => {
+      if (document.getElementById('group-passUlang').classList.contains('has-error')) validatePassUlang();
+    });
+
+    document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const okBaru = validatePassBaru();
+      const okUlang = validatePassUlang();
+      if (!okBaru || !okUlang) {
+        showToast('Mohon periksa kembali field yang ditandai merah.');
+        return;
+      }
+
+      passwordBtn.disabled = true;
+      passwordBtn.textContent = 'Menyimpan...';
+
+      const { error } = await sb.auth.updateUser({ password: passBaru.value });
+
+      passwordBtn.disabled = false;
+      passwordBtn.textContent = 'Simpan Password';
+
+      if (error) {
+        showToast(dbErrorMessage(error));
+        return;
+      }
+
+      e.target.reset();
+      showToast('Password berhasil diubah.');
+    });
+
+    loadAkun();
+  </script>
+
+</body>
+</html>

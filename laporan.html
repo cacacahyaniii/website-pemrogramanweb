@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan — Campus Asset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__brand-icon">C</div>
+        <div class="sidebar__brand-text">
+          <h1>Campus Asset</h1>
+          <p>Sistem Manajemen Aset Kampus</p>
+        </div>
+      </div>
+      <nav class="sidebar__nav">
+        <div class="nav-group">
+          <a href="dashboard.html" class="nav-item"><span class="nav-item__icon">▦</span> Dashboard</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Data Master</p>
+          <a href="data-aset.html" class="nav-item"><span class="nav-item__icon">▤</span> Data Aset</a>
+          <a href="data-bhp.html" class="nav-item"><span class="nav-item__icon">▤</span> Barang Habis Pakai</a>
+          <a href="data-lokasi.html" class="nav-item"><span class="nav-item__icon">▤</span> Lokasi / Ruangan</a>
+          <a href="data-vendor.html" class="nav-item"><span class="nav-item__icon">▤</span> Vendor / Supplier</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Lainnya</p>
+          <a href="laporan.html" class="nav-item active"><span class="nav-item__icon">▥</span> Laporan</a>
+          <a href="pengaturan.html" class="nav-item"><span class="nav-item__icon">✦</span> Pengaturan</a>
+        </div>
+      </nav>
+      <div class="sidebar__footer">Campus Asset v1.0 &middot; © 2026</div>
+    </aside>
+
+    <div class="main-column">
+      <header class="header">
+        <button class="header__toggle" id="sidebarToggle" aria-label="Buka menu">☰</button>
+        <div class="header__search">
+          <span>⌕</span>
+          <input type="text" placeholder="Cari aset, serial number, atau lokasi...">
+        </div>
+        <div class="header__actions">
+          <button class="header__icon-btn" aria-label="Notifikasi">🔔<span class="dot"></span></button>
+          <div class="header__profile">
+            <div class="header__avatar">P</div>
+            <div class="header__profile-text"><p>Pengguna</p><p>&nbsp;</p></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <div class="page-header">
+          <div>
+            <h2>Laporan Aset Kampus</h2>
+            <p>Rangkuman data aset tetap pada periode saat ini.</p>
+          </div>
+          <button class="btn btn-primary no-print" onclick="window.print()">🖨 Cetak Laporan</button>
+        </div>
+
+        <div class="card" id="reportCard">
+
+          <div class="report-meta">
+            <div>
+              <span class="label">Nama Laporan</span>
+              <span class="value">Rangkuman Data Aset Tetap</span>
+            </div>
+            <div>
+              <span class="label">Tanggal Dicetak</span>
+              <span class="value" id="printDate"></span>
+            </div>
+            <div>
+              <span class="label">Dicetak Oleh</span>
+              <span class="value" id="dicetakOleh">Memuat...</span>
+            </div>
+            <div>
+              <span class="label">Total Aset</span>
+              <span class="value" id="totalAsetMeta"></span>
+            </div>
+          </div>
+
+          <p class="card__title">Ringkasan per Kategori</p>
+          <p class="card__subtitle">Jumlah unit dan estimasi nilai aset dikelompokkan per kategori.</p>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kategori</th>
+                  <th>Jumlah Unit</th>
+                  <th>Baik</th>
+                  <th>Sedang Diperbaiki</th>
+                  <th>Rusak</th>
+                  <th>Estimasi Nilai</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody"></tbody>
+            </table>
+          </div>
+
+          <p class="card__title" style="margin-top: 32px;">Detail Seluruh Aset</p>
+          <p class="card__subtitle">Daftar lengkap aset yang tercatat di sistem per tanggal laporan ini.</p>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Aset</th>
+                  <th>Kategori</th>
+                  <th>Lokasi</th>
+                  <th>Tgl. Perolehan</th>
+                  <th>Kondisi</th>
+                  <th>Nilai</th>
+                </tr>
+              </thead>
+              <tbody id="detailTableBody"></tbody>
+            </table>
+          </div>
+
+          <p class="card__title" style="margin-top: 32px;">Stok Barang Habis Pakai</p>
+          <p class="card__subtitle">Posisi stok ATK, alat kebersihan, dan consumable lab per tanggal laporan ini.</p>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Barang</th>
+                  <th>Kategori</th>
+                  <th>Stok</th>
+                  <th>Minimum</th>
+                  <th>Status</th>
+                  <th>Nilai Stok</th>
+                </tr>
+              </thead>
+              <tbody id="bhpTableBody"></tbody>
+            </table>
+          </div>
+
+        </div>
+
+      </main>
+
+      <footer class="footer no-print">
+        <p>&copy; 2026 Campus Asset — Sistem Manajemen Aset Kampus</p>
+        <p>Versi 1.0.0</p>
+      </footer>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script>
+    document.getElementById('printDate').textContent = new Date().toLocaleDateString('id-ID', {
+      day: 'numeric', month: 'long', year: 'numeric'
+    });
+
+    /* ---------- Nama pencetak = akun yang sedang login ---------- */
+    async function isiDicetakOleh(role) {
+      let nama = '-';
+      try {
+        const session = await getSession();
+        const profil = session ? await getProfile(session.user.id) : null;
+        nama = profil ? profil.nama : (session ? session.user.email : '-');
+      } catch (e) { /* biarkan tanda strip */ }
+      document.getElementById('dicetakOleh').textContent = `${nama} (${ROLE_LABEL[role] || role})`;
+    }
+
+    /* ---------- STOK BARANG HABIS PAKAI dari database ---------- */
+    async function initBhpLaporan() {
+      try {
+        const bhpData = await dbGetBhp();
+        document.getElementById('bhpTableBody').innerHTML = bhpData.map(b => {
+          const st = statusBhp(b);
+          return `
+            <tr>
+              <td>${escapeHtml(b.kode)}</td>
+              <td>${escapeHtml(b.nama)}</td>
+              <td>${escapeHtml(b.kategori)}</td>
+              <td>${b.stok} ${escapeHtml(b.satuan)}</td>
+              <td>${b.stokMin} ${escapeHtml(b.satuan)}</td>
+              <td><span class="badge ${st.cls}">${st.label}</span></td>
+              <td>${formatRupiah(b.stok * b.harga)}</td>
+            </tr>`;
+        }).join('');
+      } catch (err) {
+        document.getElementById('bhpTableBody').innerHTML =
+          `<tr><td colspan="7"><div class="table-empty">Gagal memuat data: ${escapeHtml(dbErrorMessage(err))}</div></td></tr>`;
+      }
+    }
+
+    /* ---------- DATA ASET dari database ---------- */
+    async function initLaporan() {
+      document.getElementById('totalAsetMeta').textContent = 'Memuat...';
+
+      let asetData;
+      try {
+        asetData = await dbGetAset();
+      } catch (err) {
+        const pesan = `<tr><td colspan="7"><div class="table-empty">Gagal memuat data: ${escapeHtml(dbErrorMessage(err))}</div></td></tr>`;
+        document.getElementById('summaryTableBody').innerHTML = pesan;
+        document.getElementById('detailTableBody').innerHTML = pesan;
+        document.getElementById('totalAsetMeta').textContent = '-';
+        return;
+      }
+
+      document.getElementById('totalAsetMeta').textContent = asetData.length + ' Unit';
+
+      /* ---------- RINGKASAN PER KATEGORI ---------- */
+      const kategoriList = [...new Set(asetData.map(a => a.kategori))];
+      document.getElementById('summaryTableBody').innerHTML = kategoriList.map(k => {
+        const items = asetData.filter(a => a.kategori === k);
+        const baik = items.filter(a => a.kondisi === 'Baik').length;
+        const servis = items.filter(a => a.kondisi === 'Sedang Diperbaiki').length;
+        const rusak = items.filter(a => a.kondisi === 'Rusak').length;
+        const totalNilai = items.reduce((sum, a) => sum + Number(a.harga || 0), 0);
+
+        return `
+          <tr>
+            <td>${escapeHtml(k)}</td>
+            <td>${items.length}</td>
+            <td>${baik}</td>
+            <td>${servis}</td>
+            <td>${rusak}</td>
+            <td>${formatRupiah(totalNilai)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      /* ---------- DETAIL SELURUH ASET ---------- */
+      document.getElementById('detailTableBody').innerHTML = asetData.map(a => `
+        <tr>
+          <td>${escapeHtml(a.kode)}</td>
+          <td>${escapeHtml(a.nama)}</td>
+          <td>${escapeHtml(a.kategori)}</td>
+          <td>${escapeHtml(a.lokasi)}</td>
+          <td>${new Date(a.tanggal).toLocaleDateString('id-ID')}</td>
+          <td><span class="badge ${badgeClassForKondisi(a.kondisi)}">${escapeHtml(a.kondisi)}</span></td>
+          <td>${formatRupiah(a.harga)}</td>
+        </tr>
+      `).join('');
+    }
+
+    /* ---------- Laporan khusus admin: selain admin dikembalikan ke Dashboard ---------- */
+    (async function mulai() {
+      const role = await getRole();
+      if (role !== 'admin') {
+        window.location.replace('dashboard.html');
+        return;
+      }
+      isiDicetakOleh(role);
+      initBhpLaporan();
+      initLaporan();
+    })();
+  </script>
+
+</body>
+</html>

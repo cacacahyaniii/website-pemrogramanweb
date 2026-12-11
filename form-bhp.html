@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form Barang Habis Pakai — Campus Asset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__brand-icon">C</div>
+        <div class="sidebar__brand-text">
+          <h1>Campus Asset</h1>
+          <p>Sistem Manajemen Aset Kampus</p>
+        </div>
+      </div>
+      <nav class="sidebar__nav" aria-label="Menu utama">
+        <div class="nav-group">
+          <a href="dashboard.html" class="nav-item"><span class="nav-item__icon">▦</span> Dashboard</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Data Master</p>
+          <a href="data-aset.html" class="nav-item"><span class="nav-item__icon">▤</span> Data Aset</a>
+          <a href="data-bhp.html" class="nav-item active"><span class="nav-item__icon">▤</span> Barang Habis Pakai</a>
+          <a href="data-lokasi.html" class="nav-item"><span class="nav-item__icon">▤</span> Lokasi / Ruangan</a>
+          <a href="data-vendor.html" class="nav-item"><span class="nav-item__icon">▤</span> Vendor / Supplier</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Lainnya</p>
+          <a href="laporan.html" class="nav-item"><span class="nav-item__icon">▥</span> Laporan</a>
+          <a href="pengaturan.html" class="nav-item"><span class="nav-item__icon">✦</span> Pengaturan</a>
+        </div>
+      </nav>
+      <div class="sidebar__footer">Campus Asset v1.0 &middot; © 2026</div>
+    </aside>
+
+    <div class="main-column">
+      <header class="header">
+        <button class="header__toggle" id="sidebarToggle" aria-label="Buka menu">☰</button>
+        <div class="header__search">
+          <span>⌕</span>
+          <input type="text" placeholder="Cari aset, serial number, atau lokasi...">
+        </div>
+        <div class="header__actions">
+          <button class="header__icon-btn" aria-label="Notifikasi">🔔<span class="dot"></span></button>
+          <div class="header__profile">
+            <div class="header__avatar">P</div>
+            <div class="header__profile-text"><p>Pengguna</p><p>&nbsp;</p></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <div class="page-header">
+          <div>
+            <h2 id="pageTitle">Tambah Barang Habis Pakai</h2>
+            <p id="pageSubtitle">Daftarkan barang baru seperti ATK atau alat kebersihan beserta stok awalnya.</p>
+          </div>
+        </div>
+
+        <form class="card" id="bhpForm" novalidate>
+          <div class="form-grid">
+
+            <div class="form-group" id="group-kode">
+              <label for="kode">Kode Barang *</label>
+              <input type="text" id="kode" placeholder="Contoh: BHP-008">
+              <span class="error-text" id="kodeError">Kode barang wajib diisi.</span>
+            </div>
+
+            <div class="form-group" id="group-nama">
+              <label for="nama">Nama Barang *</label>
+              <input type="text" id="nama" placeholder="Contoh: Spidol Whiteboard Snowman">
+              <span class="error-text">Nama barang wajib diisi.</span>
+            </div>
+
+            <div class="form-group" id="group-kategori">
+              <label for="kategori">Kategori *</label>
+              <select id="kategori">
+                <option value="">Pilih kategori</option>
+                <option>ATK</option>
+                <option>Alat Kebersihan</option>
+                <option>Consumable Lab</option>
+              </select>
+              <span class="error-text">Pilih salah satu kategori.</span>
+            </div>
+
+            <div class="form-group" id="group-satuan">
+              <label for="satuan">Satuan *</label>
+              <select id="satuan">
+                <option value="">Pilih satuan</option>
+                <option>Pcs</option>
+                <option>Rim</option>
+                <option>Botol</option>
+                <option>Box</option>
+                <option>Pak</option>
+              </select>
+              <span class="error-text">Pilih salah satu satuan.</span>
+            </div>
+
+            <div class="form-group" id="group-stok">
+              <label for="stok">Stok Saat Ini *</label>
+              <input type="number" id="stok" min="0" step="1" placeholder="Contoh: 45">
+              <span class="hint" id="stokHint">Jumlah barang yang tersedia sekarang.</span>
+              <span class="error-text">Stok harus bilangan bulat, minimal 0.</span>
+            </div>
+
+            <div class="form-group" id="group-stokMin">
+              <label for="stokMin">Stok Minimum *</label>
+              <input type="number" id="stokMin" min="0" step="1" placeholder="Contoh: 20">
+              <span class="hint">Jika stok di bawah angka ini, status berubah jadi "Perlu Restock".</span>
+              <span class="error-text">Stok minimum harus bilangan bulat, minimal 0.</span>
+            </div>
+
+            <div class="form-group" id="group-harga">
+              <label for="harga">Harga Satuan (Rp) *</label>
+              <input type="number" id="harga" min="0" step="1" placeholder="Contoh: 9000">
+              <span class="error-text">Harga harus diisi dan tidak boleh negatif.</span>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <a href="data-bhp.html" class="btn btn-outline">Batal</a>
+            <button type="submit" class="btn btn-primary" id="submitBtn">Simpan Barang</button>
+          </div>
+        </form>
+
+      </main>
+
+      <footer class="footer">
+        <p>&copy; 2026 Campus Asset — Sistem Manajemen Aset Kampus</p>
+        <p>Versi 1.0.0</p>
+      </footer>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/app.js"></script>
+<script src="js/db.js"></script>
+  <script>
+        const params = new URLSearchParams(window.location.search);
+    const editId = params.get('id');
+    const isEditMode = !!editId;
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Mode edit: ambil data barang dari database lalu isi form
+    async function initEditMode() {
+      if (!isEditMode) return;
+
+      submitBtn.disabled = true;
+      try {
+        const b = await dbGetBhpById(editId);
+        if (!b) {
+          showToast('Barang tidak ditemukan.');
+          setTimeout(() => { window.location.href = 'data-bhp.html'; }, 1200);
+          return;
+        }
+
+        document.getElementById('pageTitle').textContent = 'Edit Barang Habis Pakai';
+        document.getElementById('pageSubtitle').textContent = `Mengubah data untuk "${b.nama}".`;
+        submitBtn.textContent = 'Simpan Perubahan';
+        document.getElementById('stokHint').textContent = 'Untuk mencatat barang keluar/masuk, gunakan tombol Ambil/Restock di halaman daftar agar tercatat di riwayat.';
+
+        document.getElementById('kode').value = b.kode;
+        document.getElementById('nama').value = b.nama;
+        document.getElementById('kategori').value = b.kategori;
+        document.getElementById('satuan').value = b.satuan;
+        document.getElementById('stok').value = b.stok;
+        document.getElementById('stokMin').value = b.stokMin;
+        document.getElementById('harga').value = b.harga;
+      } catch (err) {
+        showToast(dbErrorMessage(err));
+        return;
+      }
+      submitBtn.disabled = false;
+    }
+
+    /* ---------- VALIDASI ---------- */
+    const fields = ['kode', 'nama', 'kategori', 'satuan', 'stok', 'stokMin', 'harga'];
+    const numberFields = ['stok', 'stokMin', 'harga'];
+
+    function validateField(id) {
+      const el = document.getElementById(id);
+      const group = document.getElementById('group-' + id);
+      let valid;
+
+      if (numberFields.includes(id)) {
+        valid = el.value !== '' && Number.isInteger(Number(el.value)) && Number(el.value) >= 0;
+      } else {
+        valid = el.value.trim() !== '';
+      }
+
+      // Pesan error kode dikembalikan ke default saat diketik ulang (cek kembar dilakukan database saat simpan)
+      if (id === 'kode') document.getElementById('kodeError').textContent = 'Kode barang wajib diisi.';
+
+      group.classList.toggle('has-error', !valid);
+      return valid;
+    }
+
+    function validateForm() {
+      return fields.map(validateField).every(Boolean);
+    }
+
+    fields.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('blur', () => validateField(id));
+      el.addEventListener('input', () => {
+        if (document.getElementById('group-' + id).classList.contains('has-error')) validateField(id);
+      });
+    });
+
+    document.getElementById('bhpForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!validateForm()) {
+        showToast('Mohon periksa kembali field yang ditandai merah.');
+        const firstError = document.querySelector('.form-group.has-error');
+        if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const payload = {
+        kode: document.getElementById('kode').value.trim(),
+        nama: document.getElementById('nama').value.trim(),
+        kategori: document.getElementById('kategori').value,
+        satuan: document.getElementById('satuan').value,
+        stok: Number(document.getElementById('stok').value),
+        stokMin: Number(document.getElementById('stokMin').value),
+        harga: Number(document.getElementById('harga').value),
+      };
+
+      const labelAwal = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Menyimpan...';
+
+      try {
+        if (isEditMode) await dbUpdateBhp(editId, payload);
+        else await dbAddBhp(payload);
+
+        sessionStorage.setItem('flashMessage', isEditMode ? 'Perubahan barang berhasil disimpan.' : 'Barang baru berhasil ditambahkan.');
+        window.location.href = 'data-bhp.html';
+      } catch (err) {
+        // Kode barang kembar -> tandai di field kode
+        if (err && err.code === '23505') {
+          const group = document.getElementById('group-kode');
+          document.getElementById('kodeError').textContent = 'Kode barang sudah dipakai barang lain.';
+          group.classList.add('has-error');
+          group.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        showToast(dbErrorMessage(err));
+        submitBtn.disabled = false;
+        submitBtn.textContent = labelAwal;
+      }
+    });
+
+    initEditMode();
+  </script>
+
+</body>
+</html>

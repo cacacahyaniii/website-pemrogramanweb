@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masuk — Campus Asset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  /* ===== Halaman login: dua kolom (ilustrasi + formulir) ===== */
+  .login-page {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+  }
+
+  /* ---------- Kolom kiri: ilustrasi ---------- */
+  .login-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding: var(--space-12);
+    color: var(--color-white);
+    background: linear-gradient(150deg, var(--color-primary-dark) 0%, var(--color-primary) 62%, #3560D8 100%);
+  }
+
+  .login-hero::before,
+  .login-hero::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.07);
+    pointer-events: none;
+  }
+  .login-hero::before { width: 420px; height: 420px; top: -160px; right: -140px; }
+  .login-hero::after  { width: 300px; height: 300px; bottom: -120px; left: -100px; }
+
+  .login-hero > * { position: relative; z-index: 1; }
+
+  .login-hero__brand { display: flex; align-items: center; gap: var(--space-3); }
+  .login-hero__logo {
+    width: 40px; height: 40px;
+    border-radius: var(--radius-sm);
+    background: var(--color-white);
+    color: var(--color-primary);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 18px;
+  }
+  .login-hero__brand p { font-weight: 700; font-size: var(--fs-h3); }
+  .login-hero__brand span { font-size: var(--fs-caption); opacity: 0.8; }
+
+  .login-hero__art { width: 100%; max-width: 460px; margin: 0 auto; }
+  .login-hero__art svg { width: 100%; height: auto; display: block; }
+
+  .login-hero__text h2 { font-size: 26px; line-height: 1.25; margin-bottom: var(--space-2); }
+  .login-hero__text > p { opacity: 0.85; margin-bottom: var(--space-4); }
+
+  .login-hero__list { display: grid; gap: var(--space-2); font-size: var(--fs-body); }
+  .login-hero__list li { display: flex; align-items: center; gap: var(--space-2); }
+  .login-hero__list li::before {
+    content: '✓';
+    width: 20px; height: 20px; flex-shrink: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+  }
+
+  /* ---------- Kolom kanan: formulir ---------- */
+  .login-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-6);
+    padding: var(--space-6);
+  }
+
+  .login-card { width: 100%; max-width: 400px; padding: var(--space-8); }
+  .login-card h1 { font-size: var(--fs-h1); margin-bottom: var(--space-1); }
+  .login-card .sub { color: var(--color-neutral-600); margin-bottom: var(--space-6); }
+  .login-card .form-group + .form-group { margin-top: var(--space-4); }
+  .login-card .btn { width: 100%; justify-content: center; margin-top: var(--space-6); }
+  .login-card .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .login-note { font-size: var(--fs-caption); color: var(--color-neutral-400); text-align: center; }
+
+  /* Kolom password dengan tombol tampilkan/sembunyikan */
+  .password-wrap { position: relative; }
+  .password-wrap input { padding-right: 64px; }
+  .password-toggle {
+    position: absolute;
+    top: 50%; right: var(--space-2);
+    transform: translateY(-50%);
+    padding: var(--space-1) var(--space-2);
+    border: none;
+    background: transparent;
+    color: var(--color-primary);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+  }
+  .password-toggle:hover { background: var(--color-primary-light); }
+
+  .login-alert {
+    display: none;
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-body);
+  }
+  .login-alert.is-error { display: block; background: var(--color-danger-bg); color: var(--color-danger); }
+  .login-alert.is-info { display: block; background: var(--color-primary-light); color: var(--color-primary-dark); }
+
+  /* ---------- Responsif ---------- */
+  @media (max-width: 900px) {
+    .login-page { grid-template-columns: 1fr; }
+    .login-hero { padding: var(--space-6); gap: var(--space-4); }
+    .login-hero__art,
+    .login-hero__text { display: none; }
+    .login-side { padding: var(--space-6) var(--space-4); justify-content: flex-start; }
+  }
+</style>
+</head>
+<body data-public>
+
+  <main class="login-page">
+
+    <!-- ================= KIRI: ILUSTRASI ================= -->
+    <section class="login-hero" aria-label="Tentang Campus Asset">
+      <div class="login-hero__brand">
+        <div class="login-hero__logo" aria-hidden="true">C</div>
+        <div>
+          <p>Campus Asset</p>
+          <span>Sistem Manajemen Aset Kampus</span>
+        </div>
+      </div>
+
+      <div class="login-hero__art">
+          <svg viewBox="0 0 440 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+            <ellipse cx="220" cy="286" rx="190" ry="14" fill="#000" opacity="0.18"/>
+
+            <!-- gedung kampus -->
+            <polygon points="80,140 220,72 360,140" fill="#DBEAFE"/>
+            <polygon points="80,140 220,72 360,140 340,140 220,86 100,140" fill="#FFFFFF" opacity="0.55"/>
+            <circle cx="220" cy="116" r="11" fill="#1E40AF"/>
+            <circle cx="220" cy="116" r="5" fill="#DBEAFE"/>
+            <rect x="96" y="140" width="248" height="14" rx="3" fill="#FFFFFF"/>
+            <rect x="108" y="154" width="224" height="112" fill="#F3F6FF"/>
+            <rect x="116" y="154" width="14" height="112" fill="#FFFFFF"/>
+            <rect x="160" y="154" width="14" height="112" fill="#FFFFFF"/>
+            <rect x="266" y="154" width="14" height="112" fill="#FFFFFF"/>
+            <rect x="310" y="154" width="14" height="112" fill="#FFFFFF"/>
+            <rect x="198" y="198" width="44" height="68" rx="3" fill="#1E40AF"/>
+            <rect x="206" y="206" width="12" height="60" fill="#3F63D6" opacity="0.7"/>
+            <rect x="222" y="206" width="12" height="60" fill="#3F63D6" opacity="0.7"/>
+            <rect x="136" y="176" width="22" height="26" rx="2" fill="#99EFE5"/>
+            <rect x="282" y="176" width="22" height="26" rx="2" fill="#99EFE5"/>
+            <rect x="96" y="266" width="248" height="10" rx="3" fill="#FFFFFF"/>
+            <rect x="84" y="276" width="272" height="8" rx="3" fill="#C9D6F5"/>
+
+            <!-- kardus aset -->
+            <g transform="translate(18,224)">
+              <rect x="0" y="22" width="64" height="40" rx="4" fill="#FFDDB8"/>
+              <rect x="0" y="22" width="64" height="10" rx="4" fill="#FFA929"/>
+              <rect x="26" y="22" width="12" height="40" fill="#FFA929" opacity="0.55"/>
+              <rect x="14" y="-14" width="50" height="36" rx="4" fill="#99EFE5"/>
+              <rect x="14" y="-14" width="50" height="9" rx="4" fill="#2BBFAE"/>
+              <rect x="34" y="-14" width="10" height="36" fill="#2BBFAE" opacity="0.55"/>
+            </g>
+
+            <!-- kartu grafik -->
+            <g transform="translate(284,22)">
+              <rect width="140" height="92" rx="12" fill="#FFFFFF"/>
+              <rect x="14" y="14" width="46" height="7" rx="3.5" fill="#C9D6F5"/>
+              <rect x="16" y="52" width="16" height="26" rx="3" fill="#006A63"/>
+              <rect x="40" y="38" width="16" height="40" rx="3" fill="#1E40AF"/>
+              <rect x="64" y="46" width="16" height="32" rx="3" fill="#FFA929"/>
+              <rect x="88" y="30" width="16" height="48" rx="3" fill="#006A63"/>
+              <rect x="112" y="58" width="16" height="20" rx="3" fill="#BA1A1A"/>
+            </g>
+
+            <!-- lencana status -->
+            <g transform="translate(14,40)">
+              <rect width="104" height="34" rx="17" fill="#FFFFFF"/>
+              <circle cx="20" cy="17" r="7" fill="#006A63"/>
+              <path d="M16.5 17.2l2.6 2.6 5-5.2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="36" y="12" width="52" height="6" rx="3" fill="#C9D6F5"/>
+              <rect x="36" y="22" width="34" height="5" rx="2.5" fill="#E2E9FA"/>
+            </g>
+
+            <!-- dekorasi -->
+            <circle cx="400" cy="170" r="6" fill="#FFFFFF" opacity="0.45"/>
+            <circle cx="34" cy="150" r="4" fill="#FFFFFF" opacity="0.45"/>
+            <circle cx="372" cy="214" r="3" fill="#FFFFFF" opacity="0.35"/>
+          </svg>
+      </div>
+
+      <div class="login-hero__text">
+        <h2>Kelola aset dan perlengkapan kampus dengan lebih rapi.</h2>
+        <p>Satu tempat untuk memantau kondisi aset, stok barang habis pakai, dan laporannya.</p>
+        <ul class="login-hero__list">
+          <li>Data aset, ruangan, dan vendor terpusat</li>
+          <li>Pantau stok dan pengingat restock otomatis</li>
+          <li>Hak akses berbeda untuk admin dan petugas</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= KANAN: FORMULIR ================= -->
+    <section class="login-side">
+      <form class="card login-card" id="loginForm" novalidate>
+        <h1>Selamat datang</h1>
+        <p class="sub">Masuk dengan username dan password untuk melanjutkan.</p>
+
+        <div class="login-alert" id="loginAlert" role="alert"></div>
+
+        <div class="form-group" id="group-username">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Contoh: admin" autocomplete="username">
+          <span class="error-text">Username wajib diisi.</span>
+        </div>
+
+        <div class="form-group" id="group-password">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="password" placeholder="Masukkan password" autocomplete="current-password">
+            <button type="button" class="password-toggle" id="passwordToggle" aria-label="Tampilkan password">Lihat</button>
+          </div>
+          <span class="error-text">Password wajib diisi.</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="loginBtn">Masuk</button>
+      </form>
+
+      <p class="login-note">&copy; 2026 Campus Asset &middot; Sistem Manajemen Aset Kampus</p>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script>
+    const form = document.getElementById('loginForm');
+    const usernameEl = document.getElementById('username');
+    const passwordEl = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+    const alertEl = document.getElementById('loginAlert');
+    const toggleEl = document.getElementById('passwordToggle');
+
+    // Tombol tampilkan / sembunyikan password
+    toggleEl.addEventListener('click', () => {
+      const tersembunyi = passwordEl.type === 'password';
+      passwordEl.type = tersembunyi ? 'text' : 'password';
+      toggleEl.textContent = tersembunyi ? 'Sembunyi' : 'Lihat';
+      toggleEl.setAttribute('aria-label', tersembunyi ? 'Sembunyikan password' : 'Tampilkan password');
+    });
+
+    // Pembatas percobaan di sisi browser (Supabase juga punya pembatas sendiri di servernya)
+    const LOCK_KEY = 'campus_login_lock';
+    const MAX_ATTEMPTS = 5;
+    const LOCK_SECONDS = 30;
+    let lockTimer = null;
+
+    function getLock() {
+      try { return JSON.parse(localStorage.getItem(LOCK_KEY)) || { attempts: 0, lockedUntil: 0 }; }
+      catch { return { attempts: 0, lockedUntil: 0 }; }
+    }
+    function saveLock(state) { localStorage.setItem(LOCK_KEY, JSON.stringify(state)); }
+    function lockRemaining() {
+      const sisa = Math.ceil((getLock().lockedUntil - Date.now()) / 1000);
+      return sisa > 0 ? sisa : 0;
+    }
+
+    function showAlert(type, message) {
+      alertEl.className = 'login-alert is-' + type;
+      alertEl.textContent = message;
+    }
+    function hideAlert() {
+      alertEl.className = 'login-alert';
+      alertEl.textContent = '';
+    }
+
+    function startLockCountdown() {
+      clearInterval(lockTimer);
+      function tick() {
+        const sisa = lockRemaining();
+        if (sisa > 0) {
+          loginBtn.disabled = true;
+          showAlert('error', `Terlalu banyak percobaan gagal. Coba lagi dalam ${sisa} detik.`);
+        } else {
+          clearInterval(lockTimer);
+          loginBtn.disabled = false;
+          hideAlert();
+        }
+      }
+      tick();
+      lockTimer = setInterval(tick, 1000);
+    }
+
+    function validateField(el, groupId) {
+      const ok = el.value.trim() !== '';
+      document.getElementById(groupId).classList.toggle('has-error', !ok);
+      return ok;
+    }
+
+    usernameEl.addEventListener('blur', () => validateField(usernameEl, 'group-username'));
+    passwordEl.addEventListener('blur', () => validateField(passwordEl, 'group-password'));
+
+    // Pesan setelah keluar dari menu profil
+    if (new URLSearchParams(window.location.search).get('logout') === '1') {
+      showAlert('info', 'Kamu sudah keluar. Sampai jumpa lagi.');
+    }
+
+    // Kalau sudah login, langsung ke Dashboard
+    getSession().then(session => {
+      if (session) window.location.replace('dashboard.html');
+    });
+
+    if (lockRemaining() > 0) startLockCountdown();
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (loginBtn.disabled) return;
+
+      if (lockRemaining() > 0) { startLockCountdown(); return; }
+
+      const okUser = validateField(usernameEl, 'group-username');
+      const okPass = validateField(passwordEl, 'group-password');
+      if (!okUser || !okPass) return;
+
+      // Username "admin" otomatis jadi email admin@kampus.test (sesuai akun yang dibuat di Supabase)
+      const username = usernameEl.value.trim().toLowerCase();
+      const email = username.includes('@') ? username : username + '@kampus.test';
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Memeriksa...';
+
+      const { error } = await sb.auth.signInWithPassword({ email, password: passwordEl.value });
+
+      loginBtn.textContent = 'Masuk';
+
+      if (!error) {
+        saveLock({ attempts: 0, lockedUntil: 0 });
+        window.location.replace('dashboard.html');
+        return;
+      }
+
+      // Gagal karena username/password salah -> hitung percobaan
+      if (error.status === 400 || /invalid login credentials/i.test(error.message || '')) {
+        const state = getLock();
+        state.attempts += 1;
+
+        if (state.attempts >= MAX_ATTEMPTS) {
+          state.attempts = 0;
+          state.lockedUntil = Date.now() + LOCK_SECONDS * 1000;
+          saveLock(state);
+          passwordEl.value = '';
+          startLockCountdown();
+          return;
+        }
+
+        saveLock(state);
+        showAlert('error', `Username atau password salah. Sisa percobaan: ${MAX_ATTEMPTS - state.attempts}.`);
+        passwordEl.value = '';
+        passwordEl.focus();
+      } else if (error.status === 429) {
+        showAlert('error', 'Terlalu banyak percobaan. Tunggu beberapa saat lalu coba lagi.');
+      } else {
+        showAlert('error', dbErrorMessage(error));
+      }
+      loginBtn.disabled = false;
+    });
+  </script>
+
+</body>
+</html>

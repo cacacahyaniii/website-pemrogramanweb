@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Campus Asset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- ============================= SIDEBAR ============================= -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__brand-icon">C</div>
+        <div class="sidebar__brand-text">
+          <h1>Campus Asset</h1>
+          <p>Sistem Manajemen Aset Kampus</p>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Menu utama">
+        <div class="nav-group">
+          <a href="dashboard.html" class="nav-item active">
+            <span class="nav-item__icon">▦</span> Dashboard
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-group__label">Data Master</p>
+          <a href="data-aset.html" class="nav-item"><span class="nav-item__icon">▤</span> Data Aset</a>
+          <a href="data-bhp.html" class="nav-item"><span class="nav-item__icon">▤</span> Barang Habis Pakai</a>
+          <a href="data-lokasi.html" class="nav-item"><span class="nav-item__icon">▤</span> Lokasi / Ruangan</a>
+          <a href="data-vendor.html" class="nav-item"><span class="nav-item__icon">▤</span> Vendor / Supplier</a>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-group__label">Lainnya</p>
+          <a href="laporan.html" class="nav-item"><span class="nav-item__icon">▥</span> Laporan</a>
+          <a href="pengaturan.html" class="nav-item"><span class="nav-item__icon">✦</span> Pengaturan</a>
+        </div>
+      </nav>
+
+      <div class="sidebar__footer">Campus Asset v1.0 &middot; © 2026</div>
+    </aside>
+
+    <!-- =========================== MAIN COLUMN =========================== -->
+    <div class="main-column">
+
+      <header class="header">
+        <button class="header__toggle" id="sidebarToggle" aria-label="Buka menu">☰</button>
+        <div class="header__search">
+          <span>⌕</span>
+          <input type="text" placeholder="Cari aset, serial number, atau lokasi...">
+        </div>
+        <div class="header__actions">
+          <button class="header__icon-btn" aria-label="Notifikasi">🔔<span class="dot"></span></button>
+          <div class="header__profile">
+            <div class="header__avatar">P</div>
+            <div class="header__profile-text">
+              <p>Pengguna</p>
+              <p>&nbsp;</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <div class="page-header">
+          <div>
+            <h2>Dashboard</h2>
+            <p>Ringkasan kondisi dan aktivitas aset kampus secara real-time.</p>
+          </div>
+        </div>
+
+        <!-- ================= STAT CARDS ================= -->
+        <div class="stat-grid" id="statGrid">
+          <!-- diisi oleh JS -->
+        </div>
+
+        <!-- ================= CHART ================= -->
+        <div class="chart-grid">
+          <div class="card">
+            <h3 class="card__title">Kondisi Aset per Kategori</h3>
+            <p class="card__subtitle">Distribusi status Baik / Perbaikan / Rusak berdasarkan kategori aset.</p>
+            <canvas id="kondisiChart" height="260"></canvas>
+          </div>
+
+          <div class="card">
+            <h3 class="card__title">Distribusi Kategori</h3>
+            <p class="card__subtitle">Proporsi jumlah unit per kategori.</p>
+            <canvas id="kategoriChart" height="260"></canvas>
+          </div>
+        </div>
+
+        <!-- ================= BHP PERLU RESTOCK ================= -->
+        <div class="card card--spaced">
+          <h3 class="card__title">Barang Habis Pakai Perlu Restock</h3>
+          <p class="card__subtitle">Barang dengan stok di bawah minimum atau sudah habis.</p>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Barang</th>
+                  <th>Kategori</th>
+                  <th>Stok</th>
+                  <th>Minimum</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="restockTableBody"></tbody>
+            </table>
+          </div>
+          <p class="card__link"><a href="data-bhp.html" class="btn btn-outline btn-sm">Kelola Barang Habis Pakai →</a></p>
+        </div>
+
+        <!-- ================= RECENT TABLE ================= -->
+        <div class="card">
+          <h3 class="card__title">Aset Ditambahkan Terbaru</h3>
+          <p class="card__subtitle">5 aset terakhir yang tercatat di sistem.</p>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Aset</th>
+                  <th>Kategori</th>
+                  <th>Lokasi</th>
+                  <th>Kondisi</th>
+                </tr>
+              </thead>
+              <tbody id="recentTableBody">
+                <!-- diisi oleh JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+
+      <footer class="footer">
+        <p>&copy; 2026 Campus Asset — Sistem Manajemen Aset Kampus</p>
+        <p>Versi 1.0.0</p>
+      </footer>
+
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script>
+    async function initDashboard() {
+      document.getElementById('statGrid').innerHTML =
+        '<p class="log-note">Memuat data dari database...</p>';
+
+      let asetData;
+      try {
+        asetData = await dbGetAset();
+      } catch (err) {
+        document.getElementById('statGrid').innerHTML =
+          `<p class="log-note">Gagal memuat data: ${escapeHtml(dbErrorMessage(err))}</p>`;
+        return;
+      }
+
+      /* ---------- STAT CARDS ---------- */
+      const total = asetData.length;
+      const baik = asetData.filter(a => a.kondisi === 'Baik').length;
+      const rusak = asetData.filter(a => a.kondisi === 'Rusak').length;
+      const servis = asetData.filter(a => a.kondisi === 'Sedang Diperbaiki').length;
+
+      const stats = [
+        { label: 'Total Aset Terdata', value: total, unit: 'Unit', badgeClass: '', badgeText: '' },
+        { label: 'Aset Kondisi Baik', value: baik, unit: 'Unit', badgeClass: 'badge-success', badgeText: total ? Math.round((baik / total) * 100) + '% dari total' : '0%' },
+        { label: 'Sedang Diperbaiki', value: servis, unit: 'Unit', badgeClass: 'badge-warning', badgeText: 'Butuh tindak lanjut' },
+        { label: 'Aset Rusak', value: rusak, unit: 'Unit', badgeClass: 'badge-danger', badgeText: 'Perlu dievaluasi' },
+      ];
+
+      document.getElementById('statGrid').innerHTML = stats.map(s => `
+        <div class="stat-card">
+          <p class="stat-card__label">${s.label}</p>
+          <p class="stat-card__value">${s.value}<span class="stat-card__unit">${s.unit}</span></p>
+          ${s.badgeText ? `<div class="stat-card__footer"><span class="badge ${s.badgeClass}">${s.badgeText}</span></div>` : ''}
+        </div>
+      `).join('');
+
+      /* ---------- RECENT TABLE (5 terakhir) ---------- */
+      const recent = [...asetData].sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal)).slice(0, 5);
+      document.getElementById('recentTableBody').innerHTML = recent.map(a => `
+        <tr>
+          <td>${escapeHtml(a.kode)}</td>
+          <td>${escapeHtml(a.nama)}</td>
+          <td>${escapeHtml(a.kategori)}</td>
+          <td>${escapeHtml(a.lokasi)}</td>
+          <td><span class="badge ${badgeClassForKondisi(a.kondisi)}">${escapeHtml(a.kondisi)}</span></td>
+        </tr>
+      `).join('');
+
+      /* ---------- BHP PERLU RESTOCK dari database ---------- */
+      let bhpData = [];
+      try { bhpData = await dbGetBhp(); } catch (err) { showToast(dbErrorMessage(err)); }
+      const perluRestock = bhpData.filter(b => statusBhp(b).label !== 'Stok Aman');
+      document.getElementById('restockTableBody').innerHTML = perluRestock.length === 0
+        ? '<tr><td colspan="5"><div class="table-empty">Semua stok aman.</div></td></tr>'
+        : perluRestock.map(b => {
+            const st = statusBhp(b);
+            return `<tr>
+              <td>${escapeHtml(b.nama)}</td>
+              <td>${escapeHtml(b.kategori)}</td>
+              <td><span class="stock-cell low">${b.stok}</span> ${escapeHtml(b.satuan)}</td>
+              <td>${b.stokMin} ${escapeHtml(b.satuan)}</td>
+              <td><span class="badge ${st.cls}">${st.label}</span></td>
+            </tr>`;
+          }).join('');
+
+      /* ---------- CHART 1: Kondisi per Kategori (stacked bar) ---------- */
+      const kategoriList = [...new Set(asetData.map(a => a.kategori))];
+      const dataBaik = kategoriList.map(k => asetData.filter(a => a.kategori === k && a.kondisi === 'Baik').length);
+      const dataServis = kategoriList.map(k => asetData.filter(a => a.kategori === k && a.kondisi === 'Sedang Diperbaiki').length);
+      const dataRusak = kategoriList.map(k => asetData.filter(a => a.kategori === k && a.kondisi === 'Rusak').length);
+
+      new Chart(document.getElementById('kondisiChart'), {
+        type: 'bar',
+        data: {
+          labels: kategoriList,
+          datasets: [
+            { label: 'Baik', data: dataBaik, backgroundColor: '#006A63' },
+            { label: 'Sedang Diperbaiki', data: dataServis, backgroundColor: '#FFA929' },
+            { label: 'Rusak', data: dataRusak, backgroundColor: '#BA1A1A' },
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { family: 'Inter', size: 11 } } } },
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
+      });
+
+      /* ---------- CHART 2: Distribusi Kategori (doughnut) ---------- */
+      const jumlahPerKategori = kategoriList.map(k => asetData.filter(a => a.kategori === k).length);
+
+      new Chart(document.getElementById('kategoriChart'), {
+        type: 'doughnut',
+        data: {
+          labels: kategoriList,
+          datasets: [{
+            data: jumlahPerKategori,
+            backgroundColor: ['#1E40AF', '#006A63', '#FFA929', '#BA1A1A', '#00288E', '#9CA3AF'],
+            borderWidth: 0,
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { family: 'Inter', size: 11 } } } },
+        }
+      });
+    }
+
+    initDashboard();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form Aset — Campus Asset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__brand-icon">C</div>
+        <div class="sidebar__brand-text">
+          <h1>Campus Asset</h1>
+          <p>Sistem Manajemen Aset Kampus</p>
+        </div>
+      </div>
+      <nav class="sidebar__nav" aria-label="Menu utama">
+        <div class="nav-group">
+          <a href="dashboard.html" class="nav-item"><span class="nav-item__icon">▦</span> Dashboard</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Data Master</p>
+          <a href="data-aset.html" class="nav-item active"><span class="nav-item__icon">▤</span> Data Aset</a>
+          <a href="data-bhp.html" class="nav-item"><span class="nav-item__icon">▤</span> Barang Habis Pakai</a>
+          <a href="data-lokasi.html" class="nav-item"><span class="nav-item__icon">▤</span> Lokasi / Ruangan</a>
+          <a href="data-vendor.html" class="nav-item"><span class="nav-item__icon">▤</span> Vendor / Supplier</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Lainnya</p>
+          <a href="laporan.html" class="nav-item"><span class="nav-item__icon">▥</span> Laporan</a>
+          <a href="pengaturan.html" class="nav-item"><span class="nav-item__icon">✦</span> Pengaturan</a>
+        </div>
+      </nav>
+      <div class="sidebar__footer">Campus Asset v1.0 &middot; © 2026</div>
+    </aside>
+
+    <div class="main-column">
+      <header class="header">
+        <button class="header__toggle" id="sidebarToggle" aria-label="Buka menu">☰</button>
+        <div class="header__search">
+          <span>⌕</span>
+          <input type="text" placeholder="Cari aset, serial number, atau lokasi...">
+        </div>
+        <div class="header__actions">
+          <button class="header__icon-btn" aria-label="Notifikasi">🔔<span class="dot"></span></button>
+          <div class="header__profile">
+            <div class="header__avatar">P</div>
+            <div class="header__profile-text"><p>Pengguna</p><p>&nbsp;</p></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <div class="page-header">
+          <div>
+            <h2 id="pageTitle">Tambah Aset Baru</h2>
+            <p id="pageSubtitle">Lengkapi data di bawah untuk mendaftarkan aset baru ke sistem.</p>
+          </div>
+        </div>
+
+        <form class="card" id="asetForm" novalidate>
+          <div class="form-grid">
+
+            <div class="form-group" id="group-kode">
+              <label for="kode">Kode Inventaris *</label>
+              <input type="text" id="kode" placeholder="Contoh: INV-2024-011">
+              <span class="error-text">Kode inventaris wajib diisi.</span>
+            </div>
+
+            <div class="form-group" id="group-nama">
+              <label for="nama">Nama Aset *</label>
+              <input type="text" id="nama" placeholder="Contoh: Laptop Lenovo ThinkPad">
+              <span class="error-text">Nama aset wajib diisi.</span>
+            </div>
+
+            <div class="form-group" id="group-kategori">
+              <label for="kategori">Kategori *</label>
+              <select id="kategori">
+                <option value="">Pilih kategori</option>
+                <option>Elektronik & IT</option>
+                <option>Furnitur</option>
+                <option>Laboratorium</option>
+                <option>Kendaraan</option>
+                <option>Fasilitas Gedung</option>
+              </select>
+              <span class="error-text">Pilih salah satu kategori.</span>
+            </div>
+
+            <div class="form-group" id="group-lokasi">
+              <label for="lokasi">Lokasi *</label>
+              <select id="lokasi">
+  <option value="">Pilih lokasi</option>
+</select>
+              <span class="error-text">Lokasi wajib diisi.</span>
+            </div>
+
+            <div class="form-group" id="group-kondisi">
+              <label for="kondisi">Kondisi *</label>
+              <select id="kondisi">
+                <option value="">Pilih kondisi</option>
+                <option>Baik</option>
+                <option>Sedang Diperbaiki</option>
+                <option>Rusak</option>
+              </select>
+              <span class="error-text">Pilih salah satu kondisi.</span>
+            </div>
+
+            <div class="form-group" id="group-tanggal">
+              <label for="tanggal">Tanggal Perolehan *</label>
+              <input type="date" id="tanggal">
+              <span class="error-text">Tanggal perolehan wajib diisi.</span>
+            </div>
+
+            <div class="form-group" id="group-harga">
+              <label for="harga">Harga Perolehan (Rp) *</label>
+              <input type="number" id="harga" placeholder="Contoh: 12500000" min="0">
+              <span class="hint">Masukkan angka tanpa titik/koma.</span>
+              <span class="error-text">Harga harus diisi dan tidak boleh negatif.</span>
+            </div>
+
+            <div class="form-group full-width" id="group-catatan">
+              <label for="catatan">Catatan (opsional)</label>
+              <textarea id="catatan" rows="3" placeholder="Keterangan tambahan tentang aset ini..."></textarea>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <a href="data-aset.html" class="btn btn-outline">Batal</a>
+            <button type="submit" class="btn btn-primary" id="submitBtn">Simpan Aset</button>
+          </div>
+        </form>
+
+      </main>
+
+      <footer class="footer">
+        <p>&copy; 2026 Campus Asset — Sistem Manajemen Aset Kampus</p>
+        <p>Versi 1.0.0</p>
+      </footer>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/app.js"></script>
+<script src="js/db.js"></script>
+  <script>
+        // Deteksi mode Edit lewat query string ?id=
+    const params = new URLSearchParams(window.location.search);
+    const editId = params.get('id');
+    const isEditMode = !!editId;
+    const submitBtn = document.getElementById('submitBtn');
+
+        // Isi dropdown lokasi dari database
+    const lokasiSelect = document.getElementById('lokasi');
+
+    async function initLokasiOptions() {
+      try {
+        const daftar = await dbGetLokasi();
+        daftar.forEach(l => {
+          const opt = document.createElement('option');
+          opt.value = l.ruangan;
+          opt.textContent = `${l.ruangan} — ${l.gedung}`;
+          lokasiSelect.appendChild(opt);
+        });
+      } catch (err) {
+        showToast(dbErrorMessage(err));
+      }
+    }
+    // Mode edit: ambil data aset dari database lalu isi form
+    async function initEditMode() {
+      if (!isEditMode) return;
+
+      submitBtn.disabled = true;
+      try {
+        const aset = await dbGetAsetById(editId);
+        if (!aset) {
+          showToast('Aset tidak ditemukan.');
+          setTimeout(() => { window.location.href = 'data-aset.html'; }, 1200);
+          return;
+        }
+
+        document.getElementById('pageTitle').textContent = 'Edit Aset';
+        document.getElementById('pageSubtitle').textContent = `Mengubah data untuk "${aset.nama}".`;
+        submitBtn.textContent = 'Simpan Perubahan';
+
+        document.getElementById('kode').value = aset.kode;
+        document.getElementById('nama').value = aset.nama;
+        document.getElementById('kategori').value = aset.kategori;
+
+        // Kalau lokasi lama tidak ada di daftar ruangan, tetap tampilkan agar tidak hilang
+        if (![...lokasiSelect.options].some(o => o.value === aset.lokasi)) {
+          const opt = document.createElement('option');
+          opt.value = aset.lokasi;
+          opt.textContent = aset.lokasi;
+          lokasiSelect.appendChild(opt);
+        }
+        lokasiSelect.value = aset.lokasi;
+
+        document.getElementById('kondisi').value = aset.kondisi;
+        document.getElementById('tanggal').value = aset.tanggal;
+        document.getElementById('harga').value = aset.harga;
+        document.getElementById('catatan').value = aset.catatan || '';
+      } catch (err) {
+        showToast(dbErrorMessage(err));
+        return;
+      }
+      submitBtn.disabled = false;
+    }
+
+    /* ---------- VALIDASI FORM ---------- */
+    const fields = ['kode', 'nama', 'kategori', 'lokasi', 'kondisi', 'tanggal', 'harga'];
+
+    function validateField(id) {
+      const el = document.getElementById(id);
+      const group = document.getElementById('group-' + id);
+      let valid = true;
+
+      if (id === 'harga') {
+        valid = el.value !== '' && Number(el.value) >= 0;
+      } else {
+        valid = el.value.trim() !== '';
+      }
+
+      group.classList.toggle('has-error', !valid);
+      return valid;
+    }
+
+    function validateForm() {
+      let allValid = true;
+      fields.forEach(id => {
+        if (!validateField(id)) allValid = false;
+      });
+      return allValid;
+    }
+
+    fields.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('blur', () => validateField(id));
+      el.addEventListener('input', () => {
+        if (document.getElementById('group-' + id).classList.contains('has-error')) {
+          validateField(id);
+        }
+      });
+    });
+
+    document.getElementById('asetForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!validateForm()) {
+        showToast('Mohon lengkapi semua field yang wajib diisi.');
+        const firstError = document.querySelector('.form-group.has-error');
+        if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const asetPayload = {
+        kode: document.getElementById('kode').value.trim(),
+        nama: document.getElementById('nama').value.trim(),
+        kategori: document.getElementById('kategori').value,
+        lokasi: document.getElementById('lokasi').value,
+        kondisi: document.getElementById('kondisi').value,
+        tanggal: document.getElementById('tanggal').value,
+        harga: Number(document.getElementById('harga').value),
+        catatan: document.getElementById('catatan').value.trim(),
+      };
+
+      const labelAwal = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Menyimpan...';
+
+      try {
+        if (isEditMode) {
+          await dbUpdateAset(editId, asetPayload);
+        } else {
+          await dbAddAset(asetPayload);
+        }
+
+        sessionStorage.setItem('flashMessage', isEditMode ? 'Perubahan aset berhasil disimpan.' : 'Aset baru berhasil ditambahkan.');
+        window.location.href = 'data-aset.html';
+      } catch (err) {
+        // Kode inventaris kembar -> tandai di field kode
+        if (err && err.code === '23505') {
+          const group = document.getElementById('group-kode');
+          group.classList.add('has-error');
+          group.querySelector('.error-text').textContent = 'Kode inventaris sudah dipakai aset lain.';
+          group.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        showToast(dbErrorMessage(err));
+        submitBtn.disabled = false;
+        submitBtn.textContent = labelAwal;
+      }
+    });
+
+        initLokasiOptions().then(initEditMode);
+  </script>
+
+</body>
+</html>

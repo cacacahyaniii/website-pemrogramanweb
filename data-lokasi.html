@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lokasi / Ruangan — Campus Asset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__brand-icon">C</div>
+        <div class="sidebar__brand-text">
+          <h1>Campus Asset</h1>
+          <p>Sistem Manajemen Aset Kampus</p>
+        </div>
+      </div>
+      <nav class="sidebar__nav">
+        <div class="nav-group">
+          <a href="dashboard.html" class="nav-item"><span class="nav-item__icon">▦</span> Dashboard</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Data Master</p>
+          <a href="data-aset.html" class="nav-item"><span class="nav-item__icon">▤</span> Data Aset</a>
+          <a href="data-bhp.html" class="nav-item"><span class="nav-item__icon">▤</span> Barang Habis Pakai</a>
+          <a href="data-lokasi.html" class="nav-item active"><span class="nav-item__icon">▤</span> Lokasi / Ruangan</a>
+          <a href="data-vendor.html" class="nav-item"><span class="nav-item__icon">▤</span> Vendor / Supplier</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Lainnya</p>
+          <a href="laporan.html" class="nav-item"><span class="nav-item__icon">▥</span> Laporan</a>
+          <a href="pengaturan.html" class="nav-item"><span class="nav-item__icon">✦</span> Pengaturan</a>
+        </div>
+      </nav>
+      <div class="sidebar__footer">Campus Asset v1.0 &middot; © 2026</div>
+    </aside>
+
+    <div class="main-column">
+      <header class="header">
+        <button class="header__toggle" id="sidebarToggle" aria-label="Buka menu">☰</button>
+        <div class="header__search">
+          <span>⌕</span>
+          <input type="text" placeholder="Cari aset, serial number, atau lokasi...">
+        </div>
+        <div class="header__actions">
+          <button class="header__icon-btn" aria-label="Notifikasi">🔔<span class="dot"></span></button>
+          <div class="header__profile">
+            <div class="header__avatar">P</div>
+            <div class="header__profile-text"><p>Pengguna</p><p>&nbsp;</p></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <div class="page-header">
+          <div>
+            <h2>Lokasi / Ruangan</h2>
+            <p>Kelola daftar gedung dan ruangan tempat aset kampus ditempatkan.</p>
+          </div>
+          <button class="btn btn-primary" id="btnTambah" style="display: none;">+ Tambah Ruangan</button>
+        </div>
+
+        <div class="stat-grid" id="statGrid"></div>
+
+        <div class="card">
+          <div class="table-toolbar">
+            <div class="table-filters">
+              <select class="select" id="filterGedung">
+                <option value="">Semua Gedung</option>
+              </select>
+              <select class="select" id="filterJenis">
+                <option value="">Semua Jenis</option>
+              </select>
+            </div>
+            <input type="text" class="input" id="searchInput" placeholder="Cari nama ruangan...">
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ruangan</th>
+                  <th>Gedung</th>
+                  <th>Lantai</th>
+                  <th>Jenis</th>
+                  <th>Kapasitas</th>
+                  <th>Jumlah Aset</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <span id="paginationInfo"></span>
+            <div class="pagination-controls" id="paginationControls"></div>
+          </div>
+        </div>
+
+      </main>
+
+      <footer class="footer">
+        <p>&copy; 2026 Campus Asset — Sistem Manajemen Aset Kampus</p>
+        <p>Versi 1.0.0</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ================= MODAL KONFIRMASI HAPUS ================= -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+      <div class="modal__icon">⚠</div>
+      <h3 class="modal__title">Hapus Ruangan?</h3>
+      <p class="modal__message">Tindakan ini tidak dapat dibatalkan.</p>
+      <div class="modal__actions">
+        <button class="btn btn-outline" data-close-modal>Batal</button>
+        <button class="btn btn-danger modal__confirm-btn">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL FORM TAMBAH / EDIT ================= -->
+  <div class="modal-overlay" id="lokasiModal">
+    <div class="modal" style="max-width: 480px;">
+      <h3 id="lokasiModalTitle">Tambah Ruangan</h3>
+      <p id="lokasiModalDesc" style="margin-bottom: 16px;">Isi data ruangan baru.</p>
+
+      <div class="form-group" id="group-ruangan">
+        <label for="ruangan">Nama Ruangan *</label>
+        <input type="text" id="ruangan" placeholder="Contoh: Lab Komputer 2">
+        <span class="error-text" id="ruanganError">Nama ruangan wajib diisi.</span>
+      </div>
+
+      <div class="form-group" id="group-gedung">
+        <label for="gedung">Gedung *</label>
+        <input type="text" id="gedung" list="gedungList" placeholder="Contoh: Gedung A">
+        <datalist id="gedungList"></datalist>
+        <span class="error-text">Gedung wajib diisi.</span>
+      </div>
+
+      <div class="form-group" id="group-lantai">
+        <label for="lantai">Lantai *</label>
+        <select id="lantai">
+          <option value="">Pilih lantai</option>
+          <option value="1">Lantai 1</option>
+          <option value="2">Lantai 2</option>
+          <option value="3">Lantai 3</option>
+          <option value="4">Lantai 4</option>
+          <option value="5">Lantai 5</option>
+        </select>
+        <span class="error-text">Pilih lantai.</span>
+      </div>
+
+      <div class="form-group" id="group-jenis">
+        <label for="jenis">Jenis Ruangan *</label>
+        <select id="jenis">
+          <option value="">Pilih jenis</option>
+          <option>Ruang Kelas</option>
+          <option>Laboratorium</option>
+          <option>Kantor / Ruang Dosen</option>
+          <option>Area Umum</option>
+        </select>
+        <span class="error-text">Pilih jenis ruangan.</span>
+      </div>
+
+      <div class="form-group" id="group-kapasitas">
+        <label for="kapasitas">Kapasitas (orang) *</label>
+        <input type="number" id="kapasitas" min="0" step="1" placeholder="Contoh: 40">
+        <span class="error-text">Kapasitas harus bilangan bulat, minimal 0.</span>
+      </div>
+
+      <div class="modal__actions" style="margin-top: 24px;">
+        <button class="btn btn-outline" data-close-modal>Batal</button>
+        <button class="btn btn-primary" id="btnSimpan">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script>
+    const ROWS_PER_PAGE = 6;
+    let currentPage = 1;
+    let editingId = null;
+    let lokasiCache = [];
+    let asetCount = {};
+    let isAdmin = false;
+
+    const formFields = ['ruangan', 'gedung', 'lantai', 'jenis', 'kapasitas'];
+
+    function jumlahAset(namaRuangan) {
+      return asetCount[namaRuangan] || 0;
+    }
+
+    /* ---------- Ringkasan ---------- */
+    function renderStats() {
+      const data = lokasiCache;
+      const jumlahGedung = new Set(data.map(l => l.gedung)).size;
+      const kosong = data.filter(l => jumlahAset(l.ruangan) === 0).length;
+
+      const stats = [
+        { label: 'Total Ruangan', value: data.length, unit: 'Ruangan', badge: '' },
+        { label: 'Jumlah Gedung', value: jumlahGedung, unit: 'Gedung', badge: '' },
+        { label: 'Ruangan Belum Ada Aset', value: kosong, unit: 'Ruangan', badge: '<span class="badge badge-warning">Belum terisi</span>' },
+      ];
+
+      document.getElementById('statGrid').innerHTML = stats.map(s => `
+        <div class="stat-card">
+          <p class="stat-card__label">${s.label}</p>
+          <p class="stat-card__value">${s.value}<span class="stat-card__unit">${s.unit}</span></p>
+          ${s.badge ? `<div class="stat-card__footer">${s.badge}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    /* ---------- Filter dropdown (dibuat dari data yang ada) ---------- */
+    function populateFilters() {
+      const data = lokasiCache;
+      const gedungList = [...new Set(data.map(l => l.gedung))].sort();
+      fillSelect('filterGedung', 'Semua Gedung', gedungList);
+      fillSelect('filterJenis', 'Semua Jenis', [...new Set(data.map(l => l.jenis))].sort());
+
+      document.getElementById('gedungList').innerHTML =
+        gedungList.map(g => `<option value="${escapeHtml(g)}">`).join('');
+    }
+
+    function fillSelect(id, placeholder, values) {
+      const select = document.getElementById(id);
+      const current = select.value;
+      select.innerHTML = `<option value="">${placeholder}</option>` +
+        values.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      if (values.includes(current)) select.value = current;
+    }
+
+    /* ---------- Tabel ---------- */
+    function getFilteredData() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const gedung = document.getElementById('filterGedung').value;
+      const jenis = document.getElementById('filterJenis').value;
+
+      return lokasiCache.filter(l =>
+        l.ruangan.toLowerCase().includes(search) &&
+        (!gedung || l.gedung === gedung) &&
+        (!jenis || l.jenis === jenis)
+      );
+    }
+
+    function renderTable() {
+      const data = getFilteredData();
+      const totalPages = Math.max(1, Math.ceil(data.length / ROWS_PER_PAGE));
+      currentPage = Math.min(currentPage, totalPages);
+
+      const start = (currentPage - 1) * ROWS_PER_PAGE;
+      const pageData = data.slice(start, start + ROWS_PER_PAGE);
+      const tbody = document.getElementById('tableBody');
+
+      if (pageData.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7"><div class="table-empty">Tidak ada ruangan yang cocok dengan filter/pencarian.</div></td></tr>`;
+      } else {
+        tbody.innerHTML = pageData.map(l => {
+          const n = jumlahAset(l.ruangan);
+          return `
+          <tr>
+            <td><strong>${escapeHtml(l.ruangan)}</strong></td>
+            <td>${escapeHtml(l.gedung)}</td>
+            <td>Lt. ${escapeHtml(l.lantai)}</td>
+            <td>${escapeHtml(l.jenis)}</td>
+            <td>${l.kapasitas > 0 ? l.kapasitas + ' orang' : '<span class="log-note">—</span>'}</td>
+            <td>${n > 0 ? `<span class="badge badge-success">${n} aset</span>` : '<span class="log-note">Belum ada aset</span>'}</td>
+            <td>
+              ${isAdmin ? `<div class="table-actions">
+                <button class="icon-btn" data-action="edit" data-id="${l.id}" title="Edit">✎</button>
+                <button class="icon-btn danger" data-action="hapus" data-id="${l.id}" title="Hapus">🗑</button>
+              </div>` : '<span class="log-note">Hanya lihat</span>'}
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      document.getElementById('paginationInfo').textContent = data.length === 0
+        ? 'Menampilkan 0 data'
+        : `Menampilkan ${start + 1}–${Math.min(start + ROWS_PER_PAGE, data.length)} dari ${data.length} ruangan`;
+
+      let btns = `<button ${currentPage === 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">‹</button>`;
+      for (let i = 1; i <= totalPages; i++) {
+        btns += `<button class="${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+      }
+      btns += `<button ${currentPage === totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">›</button>`;
+      document.getElementById('paginationControls').innerHTML = btns;
+    }
+
+    function changePage(page) { currentPage = page; renderTable(); }
+
+    /* ---------- Ambil data dari database lalu tampilkan ---------- */
+    async function loadAll() {
+      try {
+        [lokasiCache, asetCount] = await Promise.all([dbGetLokasi(), dbCountAsetPerLokasi()]);
+        isAdmin = (await getRole()) === 'admin';
+        document.getElementById('btnTambah').style.display = isAdmin ? '' : 'none';
+      } catch (err) {
+        document.getElementById('tableBody').innerHTML =
+          `<tr><td colspan="7"><div class="table-empty">Gagal memuat data: ${escapeHtml(dbErrorMessage(err))}</div></td></tr>`;
+        return;
+      }
+      populateFilters();
+      renderStats();
+      renderTable();
+    }
+
+    /* ---------- Aksi di tabel ---------- */
+    document.getElementById('tableBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      if (btn.dataset.action === 'edit') openForm(id);
+      else handleDelete(id);
+    });
+
+    function handleDelete(id) {
+      const l = lokasiCache.find(x => x.id === id);
+      if (!l) return;
+
+      // Ruangan yang masih berisi aset tidak boleh dihapus (database juga menolaknya)
+      const n = jumlahAset(l.ruangan);
+      if (n > 0) {
+        showToast(`Tidak bisa dihapus: masih ada ${n} aset di "${l.ruangan}". Pindahkan asetnya dulu.`);
+        return;
+      }
+
+      showConfirmModal({
+        title: 'Hapus Ruangan?',
+        message: `Ruangan "${l.ruangan}" akan dihapus permanen dari database. Tindakan ini tidak dapat dibatalkan.`,
+        confirmLabel: 'Ya, Hapus',
+        onConfirm: async () => {
+          try {
+            await dbDeleteLokasi(id);
+            await loadAll();
+            showToast('Ruangan berhasil dihapus.');
+          } catch (err) {
+            showToast(dbErrorMessage(err));
+          }
+        }
+      });
+    }
+
+    /* ---------- Modal form tambah / edit ---------- */
+    function openForm(id = null) {
+      editingId = id;
+      formFields.forEach(f => {
+        document.getElementById(f).value = '';
+        document.getElementById('group-' + f).classList.remove('has-error');
+      });
+
+      if (id) {
+        const l = lokasiCache.find(x => x.id === id);
+        if (!l) return;
+        document.getElementById('lokasiModalTitle').textContent = 'Edit Ruangan';
+        document.getElementById('lokasiModalDesc').textContent =
+          'Jika nama ruangan diganti, data aset di ruangan ini ikut diperbarui otomatis.';
+        document.getElementById('ruangan').value = l.ruangan;
+        document.getElementById('gedung').value = l.gedung;
+        document.getElementById('lantai').value = l.lantai;
+        document.getElementById('jenis').value = l.jenis;
+        document.getElementById('kapasitas').value = l.kapasitas;
+      } else {
+        document.getElementById('lokasiModalTitle').textContent = 'Tambah Ruangan';
+        document.getElementById('lokasiModalDesc').textContent = 'Isi data ruangan baru.';
+      }
+
+      document.getElementById('lokasiModal').classList.add('is-open');
+      document.getElementById('ruangan').focus();
+    }
+
+    document.getElementById('btnTambah').addEventListener('click', () => openForm());
+
+    /* ---------- Validasi ---------- */
+    function validateField(id) {
+      const el = document.getElementById(id);
+      const group = document.getElementById('group-' + id);
+      let valid;
+
+      if (id === 'kapasitas') {
+        valid = el.value !== '' && Number.isInteger(Number(el.value)) && Number(el.value) >= 0;
+      } else {
+        valid = el.value.trim() !== '';
+      }
+
+      // Nama ruangan harus unik (dipakai sebagai penghubung ke data aset)
+      if (id === 'ruangan') {
+        let pesan = 'Nama ruangan wajib diisi.';
+        if (valid) {
+          const duplikat = lokasiCache.some(l =>
+            l.ruangan.toLowerCase() === el.value.trim().toLowerCase() && l.id !== editingId
+          );
+          if (duplikat) { valid = false; pesan = 'Nama ruangan sudah ada.'; }
+        }
+        document.getElementById('ruanganError').textContent = pesan;
+      }
+
+      group.classList.toggle('has-error', !valid);
+      return valid;
+    }
+
+    formFields.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('blur', () => validateField(id));
+      el.addEventListener('input', () => {
+        if (document.getElementById('group-' + id).classList.contains('has-error')) validateField(id);
+      });
+    });
+
+    async function simpanLokasi() {
+      const btn = document.getElementById('btnSimpan');
+      if (btn.disabled) return;
+
+      const allValid = formFields.map(validateField).every(Boolean);
+      if (!allValid) return;
+
+      const payload = {
+        ruangan: document.getElementById('ruangan').value.trim(),
+        gedung: document.getElementById('gedung').value.trim(),
+        lantai: document.getElementById('lantai').value,
+        jenis: document.getElementById('jenis').value,
+        kapasitas: Number(document.getElementById('kapasitas').value),
+      };
+
+      btn.disabled = true;
+      try {
+        if (editingId) await dbUpdateLokasi(editingId, payload);
+        else await dbAddLokasi(payload);
+      } catch (err) {
+        if (err && err.code === '23505') {
+          document.getElementById('ruanganError').textContent = 'Nama ruangan sudah ada.';
+          document.getElementById('group-ruangan').classList.add('has-error');
+        }
+        showToast(dbErrorMessage(err));
+        btn.disabled = false;
+        return;
+      }
+      btn.disabled = false;
+
+      showToast(editingId ? 'Perubahan ruangan berhasil disimpan.' : 'Ruangan baru berhasil ditambahkan.');
+      closeModal('lokasiModal');
+      await loadAll();
+    }
+
+    document.getElementById('btnSimpan').addEventListener('click', simpanLokasi);
+
+    /* ---------- Filter & search ---------- */
+    ['searchInput', 'filterGedung', 'filterJenis'].forEach(id => {
+      document.getElementById(id).addEventListener(id === 'searchInput' ? 'input' : 'change', () => {
+        currentPage = 1; renderTable();
+      });
+    });
+
+    document.getElementById('tableBody').innerHTML =
+      `<tr><td colspan="7"><div class="table-empty">Memuat data dari database...</div></td></tr>`;
+    loadAll();
+  </script>
+
+</body>
+</html>

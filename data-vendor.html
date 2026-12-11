@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vendor / Supplier — Campus Asset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__brand-icon">C</div>
+        <div class="sidebar__brand-text">
+          <h1>Campus Asset</h1>
+          <p>Sistem Manajemen Aset Kampus</p>
+        </div>
+      </div>
+      <nav class="sidebar__nav">
+        <div class="nav-group">
+          <a href="dashboard.html" class="nav-item"><span class="nav-item__icon">▦</span> Dashboard</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Data Master</p>
+          <a href="data-aset.html" class="nav-item"><span class="nav-item__icon">▤</span> Data Aset</a>
+          <a href="data-bhp.html" class="nav-item"><span class="nav-item__icon">▤</span> Barang Habis Pakai</a>
+          <a href="data-lokasi.html" class="nav-item"><span class="nav-item__icon">▤</span> Lokasi / Ruangan</a>
+          <a href="data-vendor.html" class="nav-item active"><span class="nav-item__icon">▤</span> Vendor / Supplier</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Lainnya</p>
+          <a href="laporan.html" class="nav-item"><span class="nav-item__icon">▥</span> Laporan</a>
+          <a href="pengaturan.html" class="nav-item"><span class="nav-item__icon">✦</span> Pengaturan</a>
+        </div>
+      </nav>
+      <div class="sidebar__footer">Campus Asset v1.0 &middot; © 2026</div>
+    </aside>
+
+    <div class="main-column">
+      <header class="header">
+        <button class="header__toggle" id="sidebarToggle" aria-label="Buka menu">☰</button>
+        <div class="header__search">
+          <span>⌕</span>
+          <input type="text" placeholder="Cari aset, serial number, atau lokasi...">
+        </div>
+        <div class="header__actions">
+          <button class="header__icon-btn" aria-label="Notifikasi">🔔<span class="dot"></span></button>
+          <div class="header__profile">
+            <div class="header__avatar">BS</div>
+            <div class="header__profile-text"><p>Budi Santoso</p><p>Admin</p></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <div class="page-header">
+          <div>
+            <h2>Vendor / Supplier</h2>
+            <p>Kelola daftar pemasok barang dan jasa untuk kebutuhan aset kampus.</p>
+          </div>
+          <button class="btn btn-primary" id="btnTambah" style="display: none;">+ Tambah Vendor</button>
+        </div>
+
+        <div class="stat-grid" id="statGrid"></div>
+
+        <div class="card">
+          <div class="table-toolbar">
+            <div class="table-filters">
+              <select class="select" id="filterKategori">
+                <option value="">Semua Kategori</option>
+              </select>
+            </div>
+            <input type="text" class="input" id="searchInput" placeholder="Cari nama vendor...">
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Vendor</th>
+                  <th>Kategori</th>
+                  <th>Kontak</th>
+                  <th>Email</th>
+                  <th>Alamat</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <span id="paginationInfo"></span>
+            <div class="pagination-controls" id="paginationControls"></div>
+          </div>
+        </div>
+
+      </main>
+
+      <footer class="footer">
+        <p>&copy; 2026 Campus Asset — Sistem Manajemen Aset Kampus</p>
+        <p>Versi 1.0.0</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ================= MODAL KONFIRMASI HAPUS ================= -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+      <div class="modal__icon">⚠</div>
+      <h3 class="modal__title">Hapus Vendor?</h3>
+      <p class="modal__message">Tindakan ini tidak dapat dibatalkan.</p>
+      <div class="modal__actions">
+        <button class="btn btn-outline" data-close-modal>Batal</button>
+        <button class="btn btn-danger modal__confirm-btn">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL FORM TAMBAH / EDIT ================= -->
+  <div class="modal-overlay" id="vendorModal">
+    <div class="modal" style="max-width: 480px;">
+      <h3 id="vendorModalTitle">Tambah Vendor</h3>
+      <p id="vendorModalDesc" style="margin-bottom: 16px;">Isi data vendor baru.</p>
+
+      <div class="form-group" id="group-nama">
+        <label for="nama">Nama Vendor *</label>
+        <input type="text" id="nama" placeholder="Contoh: PT Sinar Elektronik">
+        <span class="error-text">Nama vendor wajib diisi.</span>
+      </div>
+
+      <div class="form-group" id="group-kategori">
+        <label for="kategori">Kategori Pasokan *</label>
+        <select id="kategori">
+          <option value="">Pilih kategori</option>
+          <option>Elektronik & IT</option>
+          <option>Furnitur</option>
+          <option>Laboratorium</option>
+          <option>Kendaraan</option>
+          <option>Fasilitas Gedung</option>
+          <option>ATK & Kebersihan</option>
+        </select>
+        <span class="error-text">Pilih kategori pasokan.</span>
+      </div>
+
+      <div class="form-group" id="group-kontak">
+        <label for="kontak">No. Telepon *</label>
+        <input type="text" id="kontak" placeholder="Contoh: 021-5551234 atau 0812-3456-7890">
+        <span class="error-text">Nomor telepon tidak valid (minimal 8 karakter, hanya angka, spasi, +, -, atau tanda kurung).</span>
+      </div>
+
+      <div class="form-group" id="group-email">
+        <label for="email">Email (opsional)</label>
+        <input type="text" id="email" placeholder="Contoh: sales@vendor.co.id">
+        <span class="error-text">Format email tidak valid.</span>
+      </div>
+
+      <div class="form-group" id="group-alamat">
+        <label for="alamat">Alamat *</label>
+        <textarea id="alamat" rows="2" placeholder="Alamat lengkap vendor"></textarea>
+        <span class="error-text">Alamat wajib diisi.</span>
+      </div>
+
+      <div class="modal__actions" style="margin-top: 24px;">
+        <button class="btn btn-outline" data-close-modal>Batal</button>
+        <button class="btn btn-primary" id="btnSimpan">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js"></script>
+  <script src="js/db.js"></script>
+  <script>
+    const ROWS_PER_PAGE = 6;
+    let currentPage = 1;
+    let editingId = null;
+    let vendorCache = [];
+    let isAdmin = false;
+
+    const formFields = ['nama', 'kategori', 'kontak', 'email', 'alamat'];
+
+    /* ---------- Ringkasan ---------- */
+    function renderStats() {
+      const data = vendorCache;
+      const jumlahKategori = new Set(data.map(v => v.kategori)).size;
+
+      const stats = [
+        { label: 'Total Vendor', value: data.length, unit: 'Vendor' },
+        { label: 'Kategori Pasokan', value: jumlahKategori, unit: 'Kategori' },
+      ];
+
+      document.getElementById('statGrid').innerHTML = stats.map(s => `
+        <div class="stat-card">
+          <p class="stat-card__label">${s.label}</p>
+          <p class="stat-card__value">${s.value}<span class="stat-card__unit">${s.unit}</span></p>
+        </div>
+      `).join('');
+    }
+
+    /* ---------- Filter dropdown ---------- */
+    function populateFilter() {
+      const select = document.getElementById('filterKategori');
+      const current = select.value;
+      const list = [...new Set(vendorCache.map(v => v.kategori))].sort();
+      select.innerHTML = '<option value="">Semua Kategori</option>' +
+        list.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+      if (list.includes(current)) select.value = current;
+    }
+
+    /* ---------- Tabel ---------- */
+    function getFilteredData() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const kategori = document.getElementById('filterKategori').value;
+
+      return vendorCache.filter(v =>
+        v.nama.toLowerCase().includes(search) &&
+        (!kategori || v.kategori === kategori)
+      );
+    }
+
+    function renderTable() {
+      const data = getFilteredData();
+      const totalPages = Math.max(1, Math.ceil(data.length / ROWS_PER_PAGE));
+      currentPage = Math.min(currentPage, totalPages);
+
+      const start = (currentPage - 1) * ROWS_PER_PAGE;
+      const pageData = data.slice(start, start + ROWS_PER_PAGE);
+      const tbody = document.getElementById('tableBody');
+
+      if (pageData.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="table-empty">Tidak ada vendor yang cocok dengan filter/pencarian.</div></td></tr>`;
+      } else {
+        tbody.innerHTML = pageData.map(v => `
+          <tr>
+            <td><strong>${escapeHtml(v.nama)}</strong></td>
+            <td>${escapeHtml(v.kategori)}</td>
+            <td>${escapeHtml(v.kontak)}</td>
+            <td>${v.email ? escapeHtml(v.email) : '<span class="log-note">—</span>'}</td>
+            <td>${escapeHtml(v.alamat)}</td>
+            <td>
+              ${isAdmin ? `<div class="table-actions">
+                <button class="icon-btn" data-action="edit" data-id="${v.id}" title="Edit">✎</button>
+                <button class="icon-btn danger" data-action="hapus" data-id="${v.id}" title="Hapus">🗑</button>
+              </div>` : '<span class="log-note">Hanya lihat</span>'}
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('paginationInfo').textContent = data.length === 0
+        ? 'Menampilkan 0 data'
+        : `Menampilkan ${start + 1}–${Math.min(start + ROWS_PER_PAGE, data.length)} dari ${data.length} vendor`;
+
+      let btns = `<button ${currentPage === 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">‹</button>`;
+      for (let i = 1; i <= totalPages; i++) {
+        btns += `<button class="${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+      }
+      btns += `<button ${currentPage === totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">›</button>`;
+      document.getElementById('paginationControls').innerHTML = btns;
+    }
+
+    function changePage(page) { currentPage = page; renderTable(); }
+
+    /* ---------- Ambil data dari database ---------- */
+    async function loadAll() {
+      try {
+        vendorCache = await dbGetVendor();
+        isAdmin = (await getRole()) === 'admin';
+        document.getElementById('btnTambah').style.display = isAdmin ? '' : 'none';
+      } catch (err) {
+        document.getElementById('tableBody').innerHTML =
+          `<tr><td colspan="6"><div class="table-empty">Gagal memuat data: ${escapeHtml(dbErrorMessage(err))}</div></td></tr>`;
+        return;
+      }
+      populateFilter();
+      renderStats();
+      renderTable();
+    }
+
+    /* ---------- Aksi di tabel ---------- */
+    document.getElementById('tableBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      if (btn.dataset.action === 'edit') openForm(id);
+      else handleDelete(id);
+    });
+
+    function handleDelete(id) {
+      const v = vendorCache.find(x => x.id === id);
+      if (!v) return;
+
+      showConfirmModal({
+        title: 'Hapus Vendor?',
+        message: `Vendor "${v.nama}" akan dihapus permanen dari database. Tindakan ini tidak dapat dibatalkan.`,
+        confirmLabel: 'Ya, Hapus',
+        onConfirm: async () => {
+          try {
+            await dbDeleteVendor(id);
+            await loadAll();
+            showToast('Vendor berhasil dihapus.');
+          } catch (err) {
+            showToast(dbErrorMessage(err));
+          }
+        }
+      });
+    }
+
+    /* ---------- Modal form tambah / edit ---------- */
+    function openForm(id = null) {
+      editingId = id;
+      formFields.forEach(f => {
+        document.getElementById(f).value = '';
+        document.getElementById('group-' + f).classList.remove('has-error');
+      });
+
+      if (id) {
+        const v = vendorCache.find(x => x.id === id);
+        if (!v) return;
+        document.getElementById('vendorModalTitle').textContent = 'Edit Vendor';
+        document.getElementById('vendorModalDesc').textContent = `Mengubah data untuk "${v.nama}".`;
+        document.getElementById('nama').value = v.nama;
+        document.getElementById('kategori').value = v.kategori;
+        document.getElementById('kontak').value = v.kontak;
+        document.getElementById('email').value = v.email || '';
+        document.getElementById('alamat').value = v.alamat;
+      } else {
+        document.getElementById('vendorModalTitle').textContent = 'Tambah Vendor';
+        document.getElementById('vendorModalDesc').textContent = 'Isi data vendor baru.';
+      }
+
+      document.getElementById('vendorModal').classList.add('is-open');
+      document.getElementById('nama').focus();
+    }
+
+    document.getElementById('btnTambah').addEventListener('click', () => openForm());
+
+    /* ---------- Validasi ---------- */
+    function setError(id, valid, pesan) {
+      const group = document.getElementById('group-' + id);
+      if (pesan) group.querySelector('.error-text').textContent = pesan;
+      group.classList.toggle('has-error', !valid);
+      return valid;
+    }
+
+    function validateField(id) {
+      const val = document.getElementById(id).value.trim();
+
+      if (id === 'nama') {
+        if (val === '') return setError(id, false, 'Nama vendor wajib diisi.');
+        const duplikat = vendorCache.some(v =>
+          v.nama.toLowerCase() === val.toLowerCase() && v.id !== editingId
+        );
+        if (duplikat) return setError(id, false, 'Nama vendor sudah ada.');
+        return setError(id, true);
+      }
+
+      if (id === 'kontak') {
+        return setError(id, /^[0-9+\-\s()]{8,}$/.test(val));
+      }
+
+      if (id === 'email') {
+        // Opsional: kosong boleh, kalau diisi harus berformat email
+        return setError(id, val === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val));
+      }
+
+      return setError(id, val !== '');
+    }
+
+    formFields.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('blur', () => validateField(id));
+      el.addEventListener('input', () => {
+        if (document.getElementById('group-' + id).classList.contains('has-error')) validateField(id);
+      });
+    });
+
+    async function simpanVendor() {
+      const btn = document.getElementById('btnSimpan');
+      if (btn.disabled) return;
+
+      const allValid = formFields.map(validateField).every(Boolean);
+      if (!allValid) return;
+
+      const email = document.getElementById('email').value.trim();
+      const payload = {
+        nama: document.getElementById('nama').value.trim(),
+        kategori: document.getElementById('kategori').value,
+        kontak: document.getElementById('kontak').value.trim(),
+        email: email === '' ? null : email,
+        alamat: document.getElementById('alamat').value.trim(),
+      };
+
+      btn.disabled = true;
+      try {
+        if (editingId) await dbUpdateVendor(editingId, payload);
+        else await dbAddVendor(payload);
+      } catch (err) {
+        if (err && err.code === '23505') setError('nama', false, 'Nama vendor sudah ada.');
+        showToast(dbErrorMessage(err));
+        btn.disabled = false;
+        return;
+      }
+      btn.disabled = false;
+
+      showToast(editingId ? 'Perubahan vendor berhasil disimpan.' : 'Vendor baru berhasil ditambahkan.');
+      closeModal('vendorModal');
+      await loadAll();
+    }
+
+    document.getElementById('btnSimpan').addEventListener('click', simpanVendor);
+
+    /* ---------- Filter & search ---------- */
+    document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; renderTable(); });
+    document.getElementById('filterKategori').addEventListener('change', () => { currentPage = 1; renderTable(); });
+
+    document.getElementById('tableBody').innerHTML =
+      `<tr><td colspan="6"><div class="table-empty">Memuat data dari database...</div></td></tr>`;
+    loadAll();
+
+  </script>
+
+</body>
+</html>
